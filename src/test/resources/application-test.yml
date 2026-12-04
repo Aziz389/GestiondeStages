@@ -1,0 +1,10 @@
+# Profil test : base H2 en mémoire, aucun Docker nécessaire pour ./mvnw test
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false

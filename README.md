@@ -1,0 +1,42 @@
+# Gestion des stages et du suivi des étudiants
+
+Mini-projet Spring Boot (IIT – Architectures logicielles évoluées, 2026/2027).
+Équipe : Eya (SSR), Mariem (REST + CSR), Zayneb (modèle + persistance), Aziz (métier + intégration).
+
+## Prérequis (mêmes versions pour tous)
+
+- JDK 21
+- Docker Desktop
+- Git
+- Pas besoin d'installer Maven ni MySQL : on utilise `mvnw` et le conteneur MySQL.
+
+## Lancer en développement
+
+```bash
+docker compose up -d mysql      # MySQL 8.4 sur localhost:3307 (base gestion_stages, user stages / stages)
+./mvnw spring-boot:run          # Windows : mvnw.cmd spring-boot:run  -> http://localhost:8080
+```
+
+Ou lancer `GestionStagesApplication` depuis l'IDE (profil `dev` par défaut).
+
+## Avant chaque Pull Request
+
+```bash
+./mvnw test                     # tests sur H2 en mémoire, sans Docker
+docker compose up --build       # l'app complète doit démarrer dans Docker
+```
+
+## Structure
+
+| Paquetage | Responsable |
+| --- | --- |
+| `entity`, `repository` | Zayneb |
+| `service`, `service.impl`, `exception`, `config` | Aziz |
+| `dto`, `mapper`, `api`, `frontend/` | Mariem |
+| `web`, `templates/`, `static/` | Eya |
+
+Sens des dépendances : `web` / `api` → `service` → `repository` → `entity`.
+
+## Branches
+
+`main` (stable) ← `develop` (intégration) ← `feature/<prénom>-<sujet>`, toujours par Pull Request relue.

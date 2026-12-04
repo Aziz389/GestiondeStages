@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: gestion-stages
+  profiles:
+    # dev = app lancée depuis l'IDE, MySQL dans Docker (localhost:3307)
+    # docker = app lancée par docker compose (voir application-docker.yml)
+    default: dev
+  jpa:
+    open-in-view: true
+    properties:
+      hibernate:
+        format_sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
