@@ -39,4 +39,18 @@ Sens des dépendances : `web` / `api` → `service` → `repository` → `entity
 
 ## Branches
 
-`main` (stable) ← `develop` (intégration) ← `feature/<prénom>-<sujet>`, toujours par Pull Request relue.
+- `main` : version stable, mise à jour à la fin de chaque phase (PR `develop` → `main`).
+- `develop` : intégration, branche par défaut.
+- Une branche par personne : `eya`, `mariem`, `zayneb`, `aziz`. Chacun ne travaille que sur la sienne, et elle n'est jamais supprimée.
+
+Jamais de push direct sur `main` ou `develop`. Pour chaque issue :
+
+```bash
+git switch <prénom>             # sa propre branche
+git fetch
+git merge origin/develop        # récupérer le travail déjà fusionné des autres
+# ... coder, petits commits ...
+git push
+```
+
+Puis une Pull Request `<prénom>` → `develop` **par issue**, avec `Closes #<numéro>` dans la description, relue par son binôme (Eya ↔ Mariem, Zayneb ↔ Aziz). Après la fusion, on continue sur la même branche en recommençant par `git fetch` + `git merge origin/develop`.
