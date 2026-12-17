@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Fiche entreprise', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin/entreprises}">← Liste des entreprises</a>
+        <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
+    </div>
+    <article class="student-card">
+        <h1 th:text="${id == null ? 'Ajouter une entreprise' : 'Modifier la fiche'}"></h1>
+        <p class="text-secondary mt-2">Tous les champs sont obligatoires.</p>
+        <form method="post" th:object="${entrepriseForm}"
+              th:action="${id == null} ? @{/admin/entreprises/new} : @{/admin/entreprises/{id}/edit(id=${id})}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nom">Nom de l’entreprise</label>
+                    <input class="form-control" type="text" th:field="*{nom}" th:errorclass="is-invalid" maxlength="100" required>
+                    <div class="invalid-feedback" th:errors="*{nom}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="secteur">Secteur d’activité</label>
+                    <input class="form-control" type="text" th:field="*{secteur}" th:errorclass="is-invalid" maxlength="80" required>
+                    <div class="invalid-feedback" th:errors="*{secteur}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="adresse">Adresse</label>
+                    <input class="form-control" type="text" th:field="*{adresse}" th:errorclass="is-invalid" maxlength="180" required>
+                    <div class="invalid-feedback" th:errors="*{adresse}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="ville">Ville</label>
+                    <input class="form-control" type="text" th:field="*{ville}" th:errorclass="is-invalid" maxlength="80" required>
+                    <div class="invalid-feedback" th:errors="*{ville}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Adresse e-mail</label>
+                    <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" maxlength="150" required>
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="telephone">Téléphone</label>
+                    <input class="form-control" type="tel" th:field="*{telephone}" th:errorclass="is-invalid" maxlength="30" required>
+                    <div class="invalid-feedback" th:errors="*{telephone}"></div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-3 align-items-center">
+                <button class="btn action">Enregistrer</button>
+                <a th:href="@{/admin/entreprises}">Annuler</a>
+            </div>
+        </form>
+    </article>
+</section>
+</body>
+</html>

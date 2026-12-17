@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Étudiants', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin}">← Tableau de bord</a>
+        <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
+    </div>
+    <div class="dash-heading">
+        <h1>Étudiants <small th:text="${etudiants.size()}"></small></h1>
+        <a class="btn action" th:href="@{/admin/etudiants/new}">+ Ajouter un étudiant</a>
+    </div>
+    <div th:if="${succes}" class="alert alert-success mb-0" role="status" th:text="${succes}"></div>
+    <article>
+        <form class="filters" method="get" th:action="@{/admin/etudiants}">
+            <label class="flex-grow-1">Rechercher un étudiant
+                <input class="form-control mt-1 py-2" type="search" name="q" th:value="${q}" placeholder="Nom, matricule ou e-mail">
+            </label>
+            <label class="py-2"><input type="checkbox" name="sansEncadrant" value="true" th:checked="${sansEncadrant}"> Sans encadrant</label>
+            <button class="btn action py-2">Rechercher</button>
+            <a class="py-2" th:href="@{/admin/etudiants}">Réinitialiser</a>
+        </form>
+        <p class="text-center my-5" th:if="${etudiants.isEmpty()}">Aucun étudiant trouvé.</p>
+        <div class="table-responsive" th:unless="${etudiants.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Étudiant</th><th>Matricule</th><th>Formation</th><th>Encadrant</th><th>Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${etudiants}" th:with="base=@{/admin/etudiants/{id}(id=${e.id})}">
+                    <th scope="row"><span th:text="${e.nomComplet()}"></span>
+                        <span class="subline" th:text="${e.infos.email}"></span></th>
+                    <td th:text="${e.infos.matricule}"></td>
+                    <td><span th:text="${e.infos.filiere}"></span><span class="subline" th:text="${e.infos.niveau}"></span></td>
+                    <td><span th:text="${e.encadrant ?: 'Non affecté'}"></span>
+                        <a class="subline" th:href="${base + '/affecter'}" th:text="${e.encadrant == null ? 'Affecter' : 'Changer'}"></a></td>
+                    <td><a th:href="${base + '/edit'}">Modifier</a>
+                        <a class="text-danger ms-3" th:href="${base + '/delete'}">Supprimer</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+</body>
+</html>

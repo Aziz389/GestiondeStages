@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Fiche étudiant', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin/etudiants}">← Liste des étudiants</a>
+        <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
+    </div>
+    <article class="student-card">
+        <h1 th:text="${id == null ? 'Ajouter un étudiant' : 'Modifier la fiche'}"></h1>
+        <p class="text-secondary mt-2">Tous les champs sont obligatoires.</p>
+        <form method="post" th:object="${etudiantForm}"
+              th:action="${id == null} ? @{/admin/etudiants/new} : @{/admin/etudiants/{id}/edit(id=${id})}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="prenom">Prénom</label>
+                    <input class="form-control" type="text" th:field="*{prenom}" th:errorclass="is-invalid" maxlength="80" required>
+                    <div class="invalid-feedback" th:errors="*{prenom}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="nom">Nom</label>
+                    <input class="form-control" type="text" th:field="*{nom}" th:errorclass="is-invalid" maxlength="80" required>
+                    <div class="invalid-feedback" th:errors="*{nom}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="matricule">Matricule</label>
+                    <input class="form-control" type="text" th:field="*{matricule}" th:errorclass="is-invalid" maxlength="40" required>
+                    <div class="invalid-feedback" th:errors="*{matricule}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Adresse e-mail</label>
+                    <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" maxlength="150" required>
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="filiere">Filière</label>
+                    <input class="form-control" type="text" th:field="*{filiere}" th:errorclass="is-invalid" maxlength="80" required>
+                    <div class="invalid-feedback" th:errors="*{filiere}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="niveau">Niveau</label>
+                    <input class="form-control" type="text" th:field="*{niveau}" th:errorclass="is-invalid" maxlength="40" required>
+                    <div class="invalid-feedback" th:errors="*{niveau}"></div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-3 align-items-center">
+                <button class="btn action">Enregistrer</button>
+                <a th:href="@{/admin/etudiants}">Annuler</a>
+            </div>
+        </form>
+    </article>
+</section>
+</body>
+</html>

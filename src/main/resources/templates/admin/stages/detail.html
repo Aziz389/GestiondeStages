@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Fiche de stage', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin/stages}">← Liste des stages</a>
+        <span class="demo" th:if="${maquette}">Maquette · Données de session</span>
+    </div>
+    <div class="alert alert-success mb-0" role="status" th:if="${succes}" th:text="${succes}"></div>
+    <article class="text-break">
+        <div class="dash-heading">
+            <h1 th:text="${stage.infos.sujet}"></h1>
+            <span class="stage-status"><i th:class="${stage.statut}"></i><span th:text="${libelles[stage.statut]}"></span></span>
+        </div>
+        <p class="my-3" th:text="|Du ${#temporals.format(stage.infos.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(stage.infos.dateFin, 'dd/MM/yyyy')}|"></p>
+        <p class="mb-0 text-secondary" style="white-space: pre-line" th:text="${#strings.isEmpty(stage.infos.description) ? 'Description non renseignée' : stage.infos.description}"></p>
+    </article>
+    <div class="charts">
+        <article>
+            <h2>Encadrement</h2>
+            <dl>
+                <dt>Étudiant</dt><dd th:text="|${stage.etudiant.nomComplet()} · ${stage.etudiant.infos.matricule}|"></dd>
+                <dt>Encadrant pédagogique</dt><dd th:text="${stage.etudiant.encadrant ?: 'À affecter'}"></dd>
+                <dt>Entreprise</dt><dd th:text="|${stage.entreprise.nom} · ${stage.entreprise.ville}|"></dd>
+                <dt>Tuteur en entreprise</dt><dd th:text="${#strings.isEmpty(stage.infos.tuteurEntreprise) ? 'Non renseigné' : stage.infos.tuteurEntreprise}"></dd>
+            </dl>
+            <a th:href="@{/admin/etudiants/{id}/affecter(id=${stage.etudiant.id})}">Gérer l’encadrant →</a>
+        </article>
+        <article>
+            <h2>Étapes du stage</h2>
+            <ol class="list-group list-group-numbered list-group-flush">
+                <li class="list-group-item py-3" th:each="etape : ${stage.etapes}" th:text="${etape}"></li>
+            </ol>
+        </article>
+    </div>
+</section>
+</body>
+</html>
