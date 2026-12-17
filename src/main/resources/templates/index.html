@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Accueil', ~{::section})}">
+<body>
+<section class="welcome">
+    <p class="eyebrow">Institut International de Technologie</p>
+    <h1>Bienvenue sur le portail des stages</h1>
+    <p class="lead">Retrouvez votre espace de suivi des stages, que vous soyez étudiant, enseignant ou responsable pédagogique.</p>
+    <a class="btn action mt-2" th:href="@{/login}">Se connecter</a>
+</section>
+</body>
+</html>

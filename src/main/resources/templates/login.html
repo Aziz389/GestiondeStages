@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Connexion', ~{::section})}">
+<body>
+<section class="portal">
+    <div class="campus">
+        <p class="eyebrow">Portail des stages</p>
+        <h2>Le suivi de votre stage, au même endroit.</h2>
+        <svg viewBox="0 0 480 240" aria-hidden="true">
+            <circle cx="345" cy="88" r="64" fill="#ffca79"/>
+            <path fill="#68c4ad" d="M0 185L480 108V240H0Z"/>
+            <path fill="#fff6e2" d="M54 240V115L253 52V240Z"/>
+            <path fill="#b9e5d8" d="M253 52L415 113V240H253Z"/>
+            <path stroke="#176960" stroke-width="22" d="M74 143L233 98M74 187L233 151M74 230L233 204"/>
+            <path stroke="#257e75" stroke-width="18" d="M278 101V240M314 115V240M350 129V240M386 143V240"/>
+            <path fill="#073e40" d="M0 219Q80 187 170 240H0ZM270 240Q376 184 480 173V240Z"/>
+        </svg>
+    </div>
+    <div class="signin">
+        <h1>Connexion</h1>
+        <p class="text-secondary mb-4">Utilisez votre adresse e-mail universitaire.</p>
+        <div th:if="${param.error != null}" class="alert alert-danger" role="alert">Adresse e-mail ou mot de passe incorrect.</div>
+        <div th:if="${param.logout != null}" class="alert alert-success" role="status">Vous êtes déconnecté.</div>
+        <form method="post" th:action="@{/login}">
+            <label class="form-label" for="username">Adresse e-mail</label>
+            <input class="form-control mb-3" type="email" id="username" name="username" autocomplete="username" required>
+            <label class="form-label" for="password">Mot de passe</label>
+            <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required>
+            <button class="btn action w-100 mt-4" type="submit">Se connecter</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>
