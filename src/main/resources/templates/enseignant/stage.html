@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Dossier de stage', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/enseignant(enseignantId=${prof.id})}">← Mes étudiants</a>
+        <span class="demo" th:if="${maquette}" th:text="|Maquette · ${prof.infos.nomComplet()}|"></span>
+    </div>
+    <div class="alert alert-success" role="status" th:if="${succes}" th:text="${succes}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></div>
+    <div class="dash-heading">
+        <div><p class="eyebrow" th:text="|${stage.entreprise.nom} · ${libelles[stage.statut]}|"></p>
+            <h1 th:text="${stage.etudiant.nomComplet()}"></h1>
+            <p class="mt-2 mb-0" th:text="${stage.infos.sujet}"></p></div>
+        <a class="btn action" th:href="@{/enseignant/stages/{id}/reunions/new(id=${stage.id},enseignantId=${prof.id})}">Planifier une réunion</a>
+    </div>
+    <div class="charts">
+        <article>
+            <h2>Étapes du stage</h2>
+            <div class="border-top py-3" th:each="e,i : ${suivi.etapes}">
+                <div class="dash-heading"><strong th:text="|${i.count}. ${e.titre}|"></strong><span th:text="${e.statut}"></span></div>
+                <p class="text-break" th:if="${!e.commentaire.isEmpty()}" th:text="${e.commentaire}"></p>
+                <form th:if="${e.statut == 'Soumise'}" method="post"
+                      th:action="@{/enseignant/stages/{id}/etapes/{index}(id=${stage.id},index=${i.index},enseignantId=${prof.id})}">
+                    <label class="w-100 my-2">Commentaire
+                        <textarea class="form-control" rows="2" name="commentaire" maxlength="1000"></textarea>
+                    </label>
+                    <button class="btn action py-2" name="decision" value="valider">Valider</button>
+                    <button class="btn btn-outline-danger py-2" name="decision" value="rejeter">Rejeter</button>
+                </form>
+            </div>
+        </article>
+        <article>
+            <h2>Avancements</h2>
+            <p th:if="${suivi.avancements.isEmpty()}">Aucun avancement déclaré.</p>
+            <div th:each="a : ${suivi.avancements}" class="mb-3">
+                <div class="dash-heading"><span th:text="${#temporals.format(a.date,'dd/MM/yyyy')}"></span><strong th:text="|${a.pourcentage} %|"></strong></div>
+                <progress class="w-100" max="100" th:value="${a.pourcentage}" aria-label="Avancement"></progress>
+                <p th:text="|${a.etape} · ${a.description}|"></p>
+            </div>
+            <h2 class="mt-4">Livrables</h2>
+            <p th:if="${suivi.livrables.isEmpty()}">Aucun livrable déposé.</p>
+            <details th:each="l : ${suivi.livrables}" class="mb-3 text-break">
+                <summary th:text="${l.titre}"></summary>
+                <p th:text="|${l.etape} · ${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}|"></p>
+                <p th:text="${l.description}"></p>
+                <a th:if="${l.lien != null}" th:href="${l.lien}" target="_blank" rel="noopener noreferrer">Ouvrir le livrable ↗</a>
+            </details>
+        </article>
+    </div>
+    <article id="reunions">
+        <h2>Réunions</h2>
+        <p th:if="${suivi.reunions.isEmpty()}">Aucune réunion enregistrée.</p>
+        <div class="border-top py-3 text-break" th:each="r : ${suivi.reunions}">
+            <div class="dash-heading"><strong th:text="|${#temporals.format(r.infos.dateHeure,'dd/MM/yyyy · HH:mm')} · ${r.infos.lieu}|"></strong><span th:text="${r.statut}"></span></div>
+            <p th:text="${r.infos.ordreDuJour}"></p>
+            <p th:if="${r.statut == 'Effectuée'}" th:text="|Compte rendu · ${r.compteRendu}|"></p>
+            <div class="d-flex flex-wrap align-items-start gap-3" th:if="${r.statut == 'Planifiée'}">
+                <a th:href="@{/enseignant/stages/{id}/reunions/{rid}/edit(id=${stage.id},rid=${r.id},enseignantId=${prof.id})}">Modifier</a>
+                <details><summary>Saisir le compte rendu</summary>
+                    <form method="post" th:action="@{/enseignant/stages/{id}/reunions/{rid}/compte-rendu(id=${stage.id},rid=${r.id},enseignantId=${prof.id})}">
+                        <textarea class="form-control my-2" aria-label="Compte rendu" name="compteRendu" required maxlength="3000"></textarea>
+                        <button class="btn action">Marquer comme effectuée</button>
+                    </form>
+                </details>
+                <details><summary class="text-danger">Annuler la réunion</summary>
+                    <form method="post" th:action="@{/enseignant/stages/{id}/reunions/{rid}/annuler(id=${stage.id},rid=${r.id},enseignantId=${prof.id})}">
+                        <button class="btn btn-danger mt-2">Confirmer l’annulation</button>
+                    </form>
+                </details>
+            </div>
+        </div>
+    </article>
+    <article>
+        <div class="dash-heading"><h2>Observations et recommandations</h2>
+            <a th:href="@{/enseignant/stages/{id}/observations/new(id=${stage.id},enseignantId=${prof.id})}">+ Ajouter un message</a></div>
+        <p th:if="${suivi.notes.isEmpty()}">Aucun message enregistré.</p>
+        <div class="border-top py-3 text-break" th:each="n : ${suivi.notes}">
+            <strong th:text="|${n.infos.type} · ${n.auteur} · ${#temporals.format(n.date,'dd/MM/yyyy')}|"></strong>
+            <span th:each="r : ${suivi.reunions}" th:if="${n.infos.reunionId == r.id}" th:text="| · ${r.infos.ordreDuJour}|"></span>
+            <p th:text="${n.infos.contenu}"></p>
+        </div>
+    </article>
+</section>
+</body>
+</html>

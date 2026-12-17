@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Nouveau message', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <a th:href="@{/enseignant/stages/{id}(id=${stage.id},enseignantId=${prof.id})}">← Retour au dossier</a>
+    <article class="student-card">
+        <p class="eyebrow" th:text="|${stage.etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
+        <h1>Ajouter un message</h1>
+        <form method="post" class="mt-4" th:object="${observationForm}"
+              th:action="@{/enseignant/stages/{id}/observations/new(id=${stage.id},enseignantId=${prof.id})}">
+            <label class="form-label" for="type">Type de message</label>
+            <select class="form-select" th:field="*{type}" required th:errorclass="is-invalid">
+                <option value="OBSERVATION">Observation</option>
+                <option value="RECOMMANDATION">Recommandation</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{type}"></div>
+            <label class="form-label mt-3" for="reunionId">Réunion associée (facultatif)</label>
+            <select class="form-select" th:field="*{reunionId}" th:errorclass="is-invalid">
+                <option value="">Aucune réunion</option>
+                <option th:each="r : ${suivi.reunions}" th:value="${r.id}" th:text="|${#temporals.format(r.infos.dateHeure,'dd/MM/yyyy HH:mm')} · ${r.infos.ordreDuJour}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{reunionId}"></div>
+            <label class="form-label mt-3" for="contenu">Message</label>
+            <textarea class="form-control" th:field="*{contenu}" th:errorclass="is-invalid" rows="5" maxlength="2000" required></textarea>
+            <div class="invalid-feedback" th:errors="*{contenu}"></div>
+            <button class="btn action mt-4">Enregistrer le message</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>
