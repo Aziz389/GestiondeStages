@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Mon stage', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <div><p class="eyebrow">Espace étudiant</p><h1>Mon stage</h1></div>
+        <form th:if="${maquette and etudiant != null}" method="get" th:action="@{/etudiant}" class="d-flex flex-wrap gap-2 align-items-end">
+            <label>Profil de démonstration
+                <select name="etudiantId" class="form-select">
+                    <option th:each="e : ${etudiants}" th:value="${e.id}" th:selected="${e.id == etudiant.id}" th:text="${e.nomComplet()}"></option>
+                </select>
+            </label>
+            <button class="btn action py-2">Afficher</button>
+        </form>
+    </div>
+    <article th:if="${etudiant == null}">Aucun étudiant disponible.</article>
+    <article th:if="${etudiant != null and stage == null}">
+        <h2 th:text="${etudiant.nomComplet()}"></h2>
+        <p>Aucun stage attribué pour le moment. Votre dossier apparaîtra ici après son enregistrement par l’administration.</p>
+    </article>
+    <th:block th:if="${stage != null}">
+        <div th:if="${succes}" class="alert alert-success mb-0" role="status" th:text="${succes}"></div>
+        <div th:if="${erreur}" class="alert alert-danger mb-0" role="alert" th:text="${erreur}"></div>
+        <div class="charts">
+            <article class="text-break">
+                <div class="dash-heading mb-3"><span class="eyebrow mb-0" th:text="${etudiant.nomComplet()}"></span>
+                    <span class="stage-status"><i th:class="${stage.statut}"></i><span th:text="${statut}"></span></span></div>
+                <h2 class="fs-3 mb-2" th:text="${stage.infos.sujet}"></h2>
+                <p th:text="|Du ${#temporals.format(stage.infos.dateDebut,'dd/MM/yyyy')} au ${#temporals.format(stage.infos.dateFin,'dd/MM/yyyy')}|"></p>
+                <p th:if="${!#strings.isEmpty(stage.infos.description)}" th:text="${stage.infos.description}"></p>
+                <div class="dash-heading"><span>Avancement déclaré</span><strong class="fs-3" th:text="|${suivi.pourcentage} %|"></strong></div>
+                <progress class="w-100 mb-3" aria-label="Avancement déclaré" max="100" th:value="${suivi.pourcentage}"></progress>
+                <div class="d-flex flex-wrap gap-2" th:if="${modifiable}">
+                    <a class="btn action" th:href="@{/etudiant/avancements/new(etudiantId=${etudiant.id})}">Déclarer un avancement</a>
+                    <a class="btn border py-3" th:href="@{/etudiant/livrables/new(etudiantId=${etudiant.id})}">Déposer un livrable</a>
+                </div>
+                <p th:unless="${modifiable}" class="text-secondary">Les déclarations et dépôts sont disponibles pendant les stages en cours.</p>
+            </article>
+            <article class="text-break">
+                <h2>Entreprise et encadrement</h2>
+                <dl>
+                    <dt th:text="${stage.entreprise.nom}"></dt>
+                    <dd th:text="|${stage.entreprise.adresse}, ${stage.entreprise.ville}|"></dd>
+                    <dt>Tuteur en entreprise</dt><dd th:text="${#strings.isEmpty(stage.infos.tuteurEntreprise) ? 'Non renseigné' : stage.infos.tuteurEntreprise}"></dd>
+                    <dt>Encadrant pédagogique</dt><dd th:text="${etudiant.encadrant ?: 'En attente d’affectation'}"></dd>
+                </dl>
+                <a th:href="@{/etudiant/observations(etudiantId=${etudiant.id})}">Réunions et observations →</a>
+            </article>
+        </div>
+        <article>
+            <h2>Étapes du stage</h2>
+            <div class="border-top py-3" th:each="e,i : ${suivi.etapes}">
+                <div class="dash-heading">
+                    <strong th:text="|${i.count}. ${e.titre}|"></strong>
+                    <span th:text="${e.statut}"></span>
+                    <form method="post" th:if="${modifiable and (e.statut == 'À faire' or e.statut == 'Rejetée') and (i.first or suivi.etapes[i.index - 1].statut == 'Validée')}"
+                          th:action="@{/etudiant/etapes/{ordre}/soumettre(ordre=${i.count},etudiantId=${etudiant.id})}">
+                        <button class="btn action py-2" th:text="${e.statut == 'Rejetée' ? 'Soumettre à nouveau' : 'Soumettre à l’encadrant'}"></button>
+                    </form>
+                </div>
+                <p class="mb-0 mt-2 text-break" th:if="${!#strings.isEmpty(e.commentaire)}" th:text="|Commentaire · ${e.commentaire}|"></p>
+            </div>
+        </article>
+        <div class="charts">
+            <article>
+                <h2>Mes avancements</h2>
+                <p th:if="${suivi.avancements.isEmpty()}">Aucun avancement déclaré.</p>
+                <div class="border-top pt-3 text-break" th:each="a : ${suivi.avancements}">
+                    <strong th:text="|${a.pourcentage} % · ${a.etape} · ${#temporals.format(a.date,'dd/MM/yyyy')}|"></strong>
+                    <p th:text="${a.description}"></p>
+                </div>
+            </article>
+            <article>
+                <h2>Mes livrables</h2>
+                <p th:if="${suivi.livrables.isEmpty()}">Aucun livrable déposé.</p>
+                <div class="border-top py-3 text-break" th:each="l : ${suivi.livrables}">
+                    <strong th:text="${l.titre}"></strong>
+                    <span class="subline" th:text="|${l.etape} · ${#temporals.format(l.dateDepot,'dd/MM/yyyy')}|"></span>
+                    <p class="my-2" th:text="${l.description}"></p>
+                    <a th:if="${l.lien != null}" th:href="${l.lien}" target="_blank" rel="noopener noreferrer">Ouvrir le livrable ↗</a>
+                </div>
+            </article>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>
