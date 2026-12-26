@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import tn.iit.stages.dto.EtapeDTO;
 import tn.iit.stages.dto.StageDTO;
 import tn.iit.stages.dto.StageDetailDTO;
+import tn.iit.stages.dto.StageRequest;
 import tn.iit.stages.entity.EtapeStage;
 import tn.iit.stages.entity.Stage;
 
@@ -52,5 +53,16 @@ public class StageMapper {
                 etape.getStatut(),
                 etape.getDateValidation(),
                 etape.getCommentaireValidation());
+    }
+
+    /** Sans l'étudiant ni l'entreprise : le contrôleur passe leurs ids à StageService.create. */
+    public Stage toEntity(StageRequest requete) {
+        Stage stage = new Stage();
+        stage.setSujet(Textes.nettoyer(requete.sujet()));
+        stage.setDescription(Textes.nettoyer(requete.description()));
+        stage.setDateDebut(requete.dateDebut());
+        stage.setDateFin(requete.dateFin());
+        stage.setTuteurEntreprise(Textes.nettoyer(requete.tuteurEntreprise()));
+        return stage;
     }
 }
