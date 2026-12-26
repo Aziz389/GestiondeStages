@@ -71,3 +71,24 @@ export const avancementsFictifs = [
     etapeTitre: 'Conception',
   },
 ]
+// Même forme que le futur LivrableDTO.
+export const livrablesFictifs = [
+  {
+    id: 1,
+    titre: 'Cahier des charges v1',
+    lien: 'https://example.com/cahier-des-charges.pdf',
+    description: 'Version validée par le tuteur.',
+    dateDepot: '2026-10-27',
+    etapeId: 1,
+    etapeTitre: 'Cahier des charges',
+  },
+  {
+    id: 2,
+    titre: 'Dossier de conception',
+    lien: 'https://example.com/conception.pdf',
+    description: null,
+    dateDepot: '2026-11-28',
+    etapeId: 2,
+    etapeTitre: 'Conception',
+  },
+]
