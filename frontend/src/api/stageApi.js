@@ -22,6 +22,15 @@ export async function getStage(id) {
   return stage
 }
 
+// Futur PATCH /api/etapes/{id}/soumettre -> EtapeDTO
+export async function soumettreEtape(etapeId) {
+  const { stage, etape } = trouverEtape(etapeId)
+  if (!['A_FAIRE', 'EN_COURS', 'REJETEE'].includes(etape.statut)) {
+    throw regleMetier('L’étape est déjà soumise ou validée')
+  }
+  return enregistrer(stage, { ...etape, statut: 'SOUMISE' })
+}
+
 // Futur PATCH /api/etapes/{id}/valider : { commentaire } -> EtapeDTO
 export async function validerEtape(etapeId, commentaire) {
   const { stage, etape } = trouverEtapeSoumise(etapeId)
@@ -50,11 +59,22 @@ export async function rejeterEtape(etapeId, commentaire) {
 
 // --- Tout ce qui suit imite le serveur et disparaîtra avec la vraie API ---
 
-function trouverEtapeSoumise(etapeId) {
+function trouverEtape(etapeId) {
   const stage = stages.find((s) => s.etapes.some((e) => e.id === etapeId))
-  const etape = stage?.etapes.find((e) => e.id === etapeId)
-  if (etape?.statut !== 'SOUMISE') throw regleMetier('L’étape n’est pas soumise')
-  return { stage, etape }
+  if (!stage) {
+    throw new ErreurApi({
+      status: 404,
+      erreur: 'RESSOURCE_INTROUVABLE',
+      message: 'Cette étape n’existe pas',
+    })
+  }
+  return { stage, etape: stage.etapes.find((e) => e.id === etapeId) }
+}
+
+function trouverEtapeSoumise(etapeId) {
+  const resultat = trouverEtape(etapeId)
+  if (resultat.etape.statut !== 'SOUMISE') throw regleMetier('L’étape n’est pas soumise')
+  return resultat
 }
 
 function enregistrer(stage, etapeModifiee) {

@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react'
 import { getMonStage } from '../api/stageApi.js'
 import CarteStage from '../components/CarteStage.jsx'
 import ListeEtapes from '../components/ListeEtapes.jsx'
+import SoumettreEtape from '../components/SoumettreEtape.jsx'
+
+// Statuts à partir desquels l'étudiant peut soumettre une étape.
+const A_SOUMETTRE = ['A_FAIRE', 'EN_COURS', 'REJETEE']
 
 export default function MonStage() {
   const [stage, setStage] = useState(null)
   const [erreur, setErreur] = useState(null)
+  const [message, setMessage] = useState(null)
 
   // [] : le chargement se fait une fois, à l'ouverture de l'écran.
   useEffect(() => {
@@ -14,14 +19,35 @@ export default function MonStage() {
       .catch((e) => setErreur(e.message))
   }, [])
 
+  // Soumettre ne change que l'étape : on remplace celle-ci dans le stage affiché.
+  function apresSoumission(etapeModifiee) {
+    setMessage(`Étape « ${etapeModifiee.titre} » soumise à votre encadrant.`)
+    setStage({
+      ...stage,
+      etapes: stage.etapes.map((e) => (e.id === etapeModifiee.id ? etapeModifiee : e)),
+    })
+  }
+
   if (erreur) return <p role="alert">Impossible de charger le stage : {erreur}</p>
   if (!stage) return <p>Chargement…</p>
 
   return (
     <>
       <h1>Mon stage</h1>
+      {message && (
+        <p className="message message-succes" role="status">
+          {message}
+        </p>
+      )}
       <CarteStage stage={stage} />
-      <ListeEtapes etapes={stage.etapes} />
+      <ListeEtapes
+        etapes={stage.etapes}
+        actions={(etape) =>
+          A_SOUMETTRE.includes(etape.statut) && (
+            <SoumettreEtape etape={etape} onSoumission={apresSoumission} />
+          )
+        }
+      />
     </>
   )
 }
