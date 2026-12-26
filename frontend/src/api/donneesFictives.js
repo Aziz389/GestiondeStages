@@ -143,7 +143,7 @@ export const etudiantsFictifs = [
       id: 2,
       sujet: 'Tableau de bord des ventes',
       entrepriseNom: 'Société Test',
-      statut: 'EN_ATTENTE',
+      statut: 'EN_COURS',
     },
   },
   {
@@ -156,4 +156,64 @@ export const etudiantsFictifs = [
     niveau: '3e année',
     stage: null,
   },
+  {
+    id: 4,
+    nom: 'Essai',
+    prenom: 'Salma',
+    email: 'salma@example.com',
+    matricule: 'ETU-004',
+    filiere: 'Réseaux',
+    niveau: '3e année',
+    stage: {
+      id: 3,
+      sujet: 'Supervision d’un réseau d’entreprise',
+      entrepriseNom: 'Société Test',
+      statut: 'EN_COURS',
+    },
+  },
 ]
+// Stage 2 : l'étape 2 est soumise alors que l'étape 1 est rejetée (règle métier 5).
+// Stage 3 : il ne reste que la dernière étape à valider (règle métier 6).
+export const stagesFictifs = [
+  stageFictif,
+  {
+    id: 2,
+    sujet: 'Tableau de bord des ventes',
+    description: 'Créer un tableau de bord pour suivre les ventes par région.',
+    dateDebut: '2026-10-12',
+    dateFin: '2027-02-26',
+    tuteurEntreprise: null,
+    statut: 'EN_COURS',
+    etudiantNom: 'Ines Modèle',
+    entrepriseNom: 'Société Test',
+    encadrantNom: 'Leila Exemple',
+    etapes: [
+      etapeFictive(5, 1, 'Cahier des charges', '2026-10-30', 'REJETEE', null, 'Les besoins des utilisateurs manquent.'),
+      etapeFictive(6, 2, 'Conception', '2026-11-30', 'SOUMISE'),
+      etapeFictive(7, 3, 'Réalisation', '2027-01-29', 'A_FAIRE'),
+      etapeFictive(8, 4, 'Rapport final', '2027-02-19', 'A_FAIRE'),
+    ],
+  },
+  {
+    id: 3,
+    sujet: 'Supervision d’un réseau d’entreprise',
+    description: 'Mettre en place un outil de supervision et des alertes.',
+    dateDebut: '2026-09-07',
+    dateFin: '2026-12-31',
+    tuteurEntreprise: 'Hedi Exemple',
+    statut: 'EN_COURS',
+    etudiantNom: 'Salma Essai',
+    entrepriseNom: 'Société Test',
+    encadrantNom: 'Leila Exemple',
+    etapes: [
+      etapeFictive(9, 1, 'Cahier des charges', '2026-09-25', 'VALIDEE', '2026-09-24'),
+      etapeFictive(10, 2, 'Conception', '2026-10-16', 'VALIDEE', '2026-10-15'),
+      etapeFictive(11, 3, 'Réalisation', '2026-12-04', 'VALIDEE', '2026-12-03'),
+      etapeFictive(12, 4, 'Rapport final', '2026-12-28', 'SOUMISE'),
+    ],
+  },
+]
+
+function etapeFictive(id, ordre, titre, dateLimite, statut, dateValidation = null, commentaireValidation = null) {
+  return { id, ordre, titre, dateLimite, statut, dateValidation, commentaireValidation }
+}

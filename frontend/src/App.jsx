@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import Espace from './components/Espace.jsx'
 import Avancements from './pages/Avancements.jsx'
+import DetailStage from './pages/DetailStage.jsx'
 import Livrables from './pages/Livrables.jsx'
 import MesEtudiants from './pages/MesEtudiants.jsx'
 import MonStage from './pages/MonStage.jsx'
@@ -46,6 +47,7 @@ export default function App() {
           }
         >
           <Route path="etudiants" element={<MesEtudiants />} />
+          <Route path="stages/:id" element={<DetailStage />} />
         </Route>
 
         {/* Toute autre adresse ramène à « Mon stage » */}

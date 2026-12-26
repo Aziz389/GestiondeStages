@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getMesEtudiants } from '../api/enseignantApi.js'
 import BadgeStatut from '../components/BadgeStatut.jsx'
 
@@ -42,7 +43,9 @@ export default function MesEtudiants() {
                   </p>
                   {etudiant.stage ? (
                     <p>
-                      {etudiant.stage.sujet} – {etudiant.stage.entrepriseNom}
+                      <Link to={`/enseignant/stages/${etudiant.stage.id}`}>{etudiant.stage.sujet}</Link>
+                      {' – '}
+                      {etudiant.stage.entrepriseNom}
                     </p>
                   ) : (
                     <p className="discret">Pas encore de stage</p>
