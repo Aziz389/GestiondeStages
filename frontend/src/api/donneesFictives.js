@@ -114,3 +114,46 @@ export const observationsFictives = [
     reunionDate: '2026-11-18T10:00:00',
   },
 ]
+// Forme prévue : EtudiantDTO + résumé du stage (null si l'étudiant n'en a pas).
+export const etudiantsFictifs = [
+  {
+    id: 1,
+    nom: 'Exemple',
+    prenom: 'Amine',
+    email: 'amine@example.com',
+    matricule: 'ETU-001',
+    filiere: 'Génie logiciel',
+    niveau: '3e année',
+    stage: {
+      id: 1,
+      sujet: 'Application de suivi des interventions techniques',
+      entrepriseNom: 'Entreprise Démo',
+      statut: 'EN_COURS',
+    },
+  },
+  {
+    id: 2,
+    nom: 'Modèle',
+    prenom: 'Ines',
+    email: 'ines@example.com',
+    matricule: 'ETU-002',
+    filiere: 'Génie logiciel',
+    niveau: null,
+    stage: {
+      id: 2,
+      sujet: 'Tableau de bord des ventes',
+      entrepriseNom: 'Société Test',
+      statut: 'EN_ATTENTE',
+    },
+  },
+  {
+    id: 3,
+    nom: 'Fictif',
+    prenom: 'Karim',
+    email: 'karim@example.com',
+    matricule: 'ETU-003',
+    filiere: 'Réseaux',
+    niveau: '3e année',
+    stage: null,
+  },
+]

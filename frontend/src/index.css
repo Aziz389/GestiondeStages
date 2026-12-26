@@ -47,6 +47,12 @@ h3 {
   color: white;
 }
 
+.entete-lien {
+  margin-left: 1rem;
+  color: white;
+  font-size: 0.9rem;
+}
+
 .contenu {
   display: grid;
   gap: 1.25rem;
