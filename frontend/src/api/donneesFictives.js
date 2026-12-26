@@ -217,3 +217,25 @@ export const stagesFictifs = [
 function etapeFictive(id, ordre, titre, dateLimite, statut, dateValidation = null, commentaireValidation = null) {
   return { id, ordre, titre, dateLimite, statut, dateValidation, commentaireValidation }
 }
+
+// ReunionDTO + stageId, pour retrouver les réunions d'un stage.
+export const reunionsFictives = [
+  {
+    id: 1,
+    stageId: 1,
+    dateHeure: '2026-11-18T10:00:00',
+    lieu: 'Bureau B12',
+    ordreDuJour: 'Relecture du dossier de conception.',
+    compteRendu: 'Conception bien avancée, diagramme de séquence à compléter.',
+    statut: 'EFFECTUEE',
+  },
+  {
+    id: 2,
+    stageId: 1,
+    dateHeure: '2027-01-08T14:00:00',
+    lieu: 'Visioconférence',
+    ordreDuJour: 'Démonstration de la première version.',
+    compteRendu: null,
+    statut: 'PLANIFIEE',
+  },
+]

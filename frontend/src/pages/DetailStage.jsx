@@ -4,6 +4,7 @@ import { getStage } from '../api/stageApi.js'
 import CarteStage from '../components/CarteStage.jsx'
 import DecisionEtape from '../components/DecisionEtape.jsx'
 import ListeEtapes from '../components/ListeEtapes.jsx'
+import Reunions from '../components/Reunions.jsx'
 
 export default function DetailStage() {
   const { id } = useParams() // le « 1 » de /enseignant/stages/1, sous forme de texte
@@ -59,6 +60,7 @@ export default function DetailStage() {
           )
         }
       />
+      <Reunions stageId={stage.id} />
     </>
   )
 }

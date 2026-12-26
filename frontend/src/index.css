@@ -283,3 +283,9 @@ button:disabled {
   background: white;
   color: #8c1d18;
 }
+
+.bouton-secondaire {
+  border: 1px solid var(--principal);
+  background: white;
+  color: var(--principal);
+}
