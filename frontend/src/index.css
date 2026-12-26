@@ -1,0 +1,260 @@
+:root {
+  --fond: #f4f6f8;
+  --carte: #ffffff;
+  --texte: #1f2933;
+  --discret: #56636f;
+  --bordure: #dce1e6;
+  --principal: #1d4e79;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--principal);
+  color: white;
+}
+
+.contenu {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.carte {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+}
+
+.carte-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.discret {
+  color: var(--discret);
+  font-size: 0.9rem;
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.infos dt {
+  color: var(--discret);
+  font-size: 0.85rem;
+}
+
+.infos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.etapes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.etape-ordre {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--principal);
+  border-radius: 50%;
+  color: var(--principal);
+  font-weight: 600;
+  line-height: 1.7rem;
+  text-align: center;
+}
+
+.etape-corps {
+  flex: 1;
+}
+
+.commentaire {
+  margin-top: 0.35rem;
+  font-style: italic;
+}
+
+.badge {
+  flex: none;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-gris {
+  background: #e7ebef;
+  color: #44505c;
+}
+
+.badge-bleu {
+  background: #dcebfa;
+  color: #174a7c;
+}
+
+.badge-vert {
+  background: #dcf2e3;
+  color: #1b5e34;
+}
+
+.badge-orange {
+  background: #fdebd0;
+  color: #7a4300;
+}
+
+.badge-rouge {
+  background: #fbdedd;
+  color: #8c1d18;
+}
+
+.menu {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  background: var(--carte);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.menu a {
+  padding: 0.75rem 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+/* NavLink ajoute la classe « active » au lien de la page affichée */
+.menu a.active {
+  border-bottom-color: var(--principal);
+  color: var(--principal);
+  font-weight: 600;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--principal);
+}
+
+.formulaire {
+  display: grid;
+  gap: 1rem;
+}
+
+.champs-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.champ {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.champ label {
+  font-weight: 600;
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1px solid #8a97a3;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.champ-erreur {
+  color: #8c1d18;
+  font-size: 0.9rem;
+}
+
+.message {
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+}
+
+.message-erreur {
+  background: #fbdedd;
+  color: #8c1d18;
+}
+
+.message-succes {
+  background: #dcf2e3;
+  color: #1b5e34;
+}
+
+button {
+  justify-self: start;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--principal);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
