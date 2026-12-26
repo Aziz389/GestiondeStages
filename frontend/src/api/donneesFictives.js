@@ -92,13 +92,14 @@ export const livrablesFictifs = [
     etapeTitre: 'Conception',
   },
 ]
-// Même forme que le futur ObservationDTO.
+// ObservationDTO + stageId, pour retrouver les observations d'un stage.
 export const observationsFictives = [
   {
     id: 1,
     date: '2026-10-28',
     type: 'OBSERVATION',
     contenu: 'Le périmètre est clair et les besoins sont bien décrits.',
+    stageId: 1,
     auteurNom: 'Leila Exemple',
     reunionId: null,
     reunionDate: null,
@@ -109,6 +110,7 @@ export const observationsFictives = [
     type: 'RECOMMANDATION',
     contenu:
       'Avant de coder :\n- ajouter un diagramme de séquence pour la planification ;\n- préciser les cas d’erreur.',
+    stageId: 1,
     auteurNom: 'Leila Exemple',
     reunionId: 1,
     reunionDate: '2026-11-18T10:00:00',

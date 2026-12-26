@@ -4,6 +4,7 @@ import { getStage } from '../api/stageApi.js'
 import CarteStage from '../components/CarteStage.jsx'
 import DecisionEtape from '../components/DecisionEtape.jsx'
 import ListeEtapes from '../components/ListeEtapes.jsx'
+import ObservationsStage from '../components/ObservationsStage.jsx'
 import Reunions from '../components/Reunions.jsx'
 
 export default function DetailStage() {
@@ -61,6 +62,7 @@ export default function DetailStage() {
         }
       />
       <Reunions stageId={stage.id} />
+      <ObservationsStage stageId={stage.id} />
     </>
   )
 }
