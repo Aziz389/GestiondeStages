@@ -92,3 +92,25 @@ export const livrablesFictifs = [
     etapeTitre: 'Conception',
   },
 ]
+// Même forme que le futur ObservationDTO.
+export const observationsFictives = [
+  {
+    id: 1,
+    date: '2026-10-28',
+    type: 'OBSERVATION',
+    contenu: 'Le périmètre est clair et les besoins sont bien décrits.',
+    auteurNom: 'Leila Exemple',
+    reunionId: null,
+    reunionDate: null,
+  },
+  {
+    id: 2,
+    date: '2026-11-18',
+    type: 'RECOMMANDATION',
+    contenu:
+      'Avant de coder :\n- ajouter un diagramme de séquence pour la planification ;\n- préciser les cas d’erreur.',
+    auteurNom: 'Leila Exemple',
+    reunionId: 1,
+    reunionDate: '2026-11-18T10:00:00',
+  },
+]

@@ -1,4 +1,4 @@
-// Les clés sont les valeurs des enums Java StatutStage et StatutEtape.
+// Les clés sont les valeurs des enums Java StatutStage, StatutEtape et TypeObservation.
 const STATUTS = {
   // StatutStage
   EN_ATTENTE: { libelle: 'En attente', couleur: 'gris' },
@@ -11,6 +11,9 @@ const STATUTS = {
   SOUMISE: { libelle: 'Soumise', couleur: 'orange' },
   VALIDEE: { libelle: 'Validée', couleur: 'vert' },
   REJETEE: { libelle: 'Rejetée', couleur: 'rouge' },
+  // TypeObservation
+  OBSERVATION: { libelle: 'Observation', couleur: 'bleu' },
+  RECOMMANDATION: { libelle: 'Recommandation', couleur: 'orange' },
 }
 
 export default function BadgeStatut({ statut }) {
