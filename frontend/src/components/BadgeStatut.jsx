@@ -9,9 +9,9 @@ const STATUTS = {
   ANNULE: { libelle: 'Annulé', couleur: 'rouge' },
   // StatutEtape
   A_FAIRE: { libelle: 'À faire', couleur: 'gris' },
-  SOUMISE: { libelle: 'Soumise', couleur: 'orange' },
+  SOUMISE: { libelle: 'En attente de validation', couleur: 'orange' },
   VALIDEE: { libelle: 'Validée', couleur: 'vert' },
-  REJETEE: { libelle: 'Rejetée', couleur: 'rouge' },
+  REJETEE: { libelle: 'À corriger', couleur: 'rouge' },
   // TypeObservation
   OBSERVATION: { libelle: 'Observation', couleur: 'bleu' },
   RECOMMANDATION: { libelle: 'Recommandation', couleur: 'orange' },

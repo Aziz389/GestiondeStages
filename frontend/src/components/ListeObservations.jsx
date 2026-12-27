@@ -10,7 +10,7 @@ export default function ListeObservations({ observations }) {
   const plusRecentesDAbord = [...observations].sort((a, b) => b.id - a.id)
 
   return (
-    <ul className="etapes">
+    <ul className="etapes liste-badge">
       {plusRecentesDAbord.map((observation) => (
         <li key={observation.id} className="etape">
           <div className="etape-corps">

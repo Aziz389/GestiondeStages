@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getReunions, planifierReunion } from '../api/reunionApi.js'
+import { getReunions, planifierReunion } from '../api/index.js'
 import { formaterDateHeure } from '../utils/format.js'
 import ActionsReunion from './ActionsReunion.jsx'
 import BadgeStatut from './BadgeStatut.jsx'
@@ -55,7 +55,7 @@ export default function Reunions({ stageId }) {
       {triees.length === 0 ? (
         <p className="discret">Aucune réunion pour le moment.</p>
       ) : (
-        <ul className="etapes">
+        <ul className="etapes liste-badge">
           {triees.map((reunion) => (
             <li key={reunion.id} className="etape">
               <div className="etape-corps">

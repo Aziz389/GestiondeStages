@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getAvancements } from '../api/avancementApi.js'
-import { getMonStage } from '../api/stageApi.js'
+import { getAvancements, getMonStage } from '../api/index.js'
 import FormulaireAvancement from '../components/FormulaireAvancement.jsx'
+import TitrePage from '../components/TitrePage.jsx'
 import { formaterDate } from '../utils/format.js'
 
 export default function Avancements() {
@@ -28,45 +28,48 @@ export default function Avancements() {
 
   return (
     <>
-      <h1>Avancements</h1>
+      <TitrePage titre="Avancements">Dites à votre encadrant où vous en êtes.</TitrePage>
 
       <section className="carte">
         <div className="carte-titre">
           <h2>Avancement actuel</h2>
-          <strong>{actuel} %</strong>
+          <strong className="pourcentage">{actuel} %</strong>
         </div>
         <progress max="100" value={actuel} aria-label="Avancement actuel du stage" />
       </section>
 
-      <section className="carte">
-        <h2>Déclarer un avancement</h2>
-        <FormulaireAvancement
-          etapes={etapes}
-          onAjout={(nouveau) => setAvancements([...avancements, nouveau])}
-        />
-      </section>
+      <div className="deux-colonnes">
+        <section className="carte">
+          <h2>Déclarer un avancement</h2>
+          <FormulaireAvancement
+            etapes={etapes}
+            actuel={actuel}
+            onAjout={(nouveau) => setAvancements([...avancements, nouveau])}
+          />
+        </section>
 
-      <section className="carte">
-        <h2>Historique</h2>
-        {avancements.length === 0 ? (
-          <p className="discret">Aucun avancement déclaré pour le moment.</p>
-        ) : (
-          <ul className="etapes">
-            {plusRecentsDAbord.map((avancement) => (
-              <li key={avancement.id} className="etape">
-                <div className="etape-corps">
-                  <p>{avancement.description}</p>
-                  <p className="discret">
-                    {formaterDate(avancement.date)}
-                    {avancement.etapeTitre && ` · ${avancement.etapeTitre}`}
-                  </p>
-                </div>
-                <strong>{avancement.pourcentage} %</strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="carte">
+          <h2>Historique</h2>
+          {avancements.length === 0 ? (
+            <p className="discret">Aucun avancement déclaré pour le moment.</p>
+          ) : (
+            <ul className="etapes">
+              {plusRecentsDAbord.map((avancement) => (
+                <li key={avancement.id} className="etape">
+                  <div className="etape-corps">
+                    <p>{avancement.description}</p>
+                    <p className="discret">
+                      {formaterDate(avancement.date)}
+                      {avancement.etapeTitre && ` · ${avancement.etapeTitre}`}
+                    </p>
+                  </div>
+                  <strong>{avancement.pourcentage} %</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </>
   )
 }

@@ -20,32 +20,17 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/etudiant"
-          element={
-            <Espace
-              titre="Espace étudiant"
-              liens={LIENS_ETUDIANT}
-              autreEspace={{ adresse: '/enseignant/etudiants', libelle: 'Voir l’espace enseignant' }}
-            />
-          }
-        >
+        <Route path="/etudiant" element={<Espace liens={LIENS_ETUDIANT} />}>
+          {/* index : la page ouverte quand l'adresse est juste /etudiant */}
+          <Route index element={<Navigate to="stage" replace />} />
           <Route path="stage" element={<MonStage />} />
           <Route path="avancements" element={<Avancements />} />
           <Route path="livrables" element={<Livrables />} />
           <Route path="observations" element={<Observations />} />
         </Route>
 
-        <Route
-          path="/enseignant"
-          element={
-            <Espace
-              titre="Espace enseignant"
-              liens={LIENS_ENSEIGNANT}
-              autreEspace={{ adresse: '/etudiant/stage', libelle: 'Voir l’espace étudiant' }}
-            />
-          }
-        >
+        <Route path="/enseignant" element={<Espace liens={LIENS_ENSEIGNANT} />}>
+          <Route index element={<Navigate to="etudiants" replace />} />
           <Route path="etudiants" element={<MesEtudiants />} />
           <Route path="stages/:id" element={<DetailStage />} />
         </Route>

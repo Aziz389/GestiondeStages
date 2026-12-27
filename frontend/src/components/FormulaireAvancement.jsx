@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { declarerAvancement } from '../api/avancementApi.js'
+import { declarerAvancement } from '../api/index.js'
 
-const VIDE = { description: '', pourcentage: '', etapeId: '' }
-
-export default function FormulaireAvancement({ etapes, onAjout }) {
-  const [valeurs, setValeurs] = useState(VIDE)
+// « actuel » : dernier pourcentage déclaré. On part de lui, car il ne peut pas baisser.
+export default function FormulaireAvancement({ etapes, actuel, onAjout }) {
+  const [valeurs, setValeurs] = useState({ description: '', pourcentage: actuel, etapeId: '' })
   const [erreur, setErreur] = useState(null)
   const [succes, setSucces] = useState(false)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
@@ -29,7 +28,7 @@ export default function FormulaireAvancement({ etapes, onAjout }) {
         etapeId: valeurs.etapeId ? Number(valeurs.etapeId) : null,
       })
       onAjout(nouveau)
-      setValeurs(VIDE)
+      setValeurs({ description: '', pourcentage: nouveau.pourcentage, etapeId: '' })
       setSucces(true)
     } catch (e) {
       setErreur(e)
@@ -52,7 +51,7 @@ export default function FormulaireAvancement({ etapes, onAjout }) {
       )}
 
       <div className="champ">
-        <label htmlFor="description">Travail réalisé</label>
+        <label htmlFor="description">Qu’avez-vous fait ?</label>
         <textarea
           id="description"
           name="description"
@@ -67,35 +66,46 @@ export default function FormulaireAvancement({ etapes, onAjout }) {
         )}
       </div>
 
-      <div className="champs-ligne">
-        <div className="champ">
-          <label htmlFor="pourcentage">Avancement total du stage (%)</label>
+      <div className="champ">
+        <label htmlFor="pourcentage">Où en est votre stage au total ?</label>
+        {/* Le curseur et la case modifient la même valeur : au choix. */}
+        <div className="curseur">
+          <input
+            name="pourcentage"
+            type="range"
+            aria-label="Avancement total, avec le curseur"
+            min={actuel}
+            max="100"
+            value={valeurs.pourcentage === '' ? actuel : valeurs.pourcentage}
+            onChange={modifier}
+          />
           <input
             id="pourcentage"
             name="pourcentage"
             type="number"
-            min="0"
+            min={actuel}
             max="100"
             required
             value={valeurs.pourcentage}
             onChange={modifier}
           />
-          {erreur?.champs?.pourcentage && (
-            <span className="champ-erreur">Ce champ {erreur.champs.pourcentage}</span>
-          )}
+          <span>%</span>
         </div>
+        {erreur?.champs?.pourcentage && (
+          <span className="champ-erreur">Ce champ {erreur.champs.pourcentage}</span>
+        )}
+      </div>
 
-        <div className="champ">
-          <label htmlFor="etapeId">Étape concernée (facultatif)</label>
-          <select id="etapeId" name="etapeId" value={valeurs.etapeId} onChange={modifier}>
-            <option value="">Aucune en particulier</option>
-            {etapes.map((etape) => (
-              <option key={etape.id} value={etape.id}>
-                {etape.titre}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="champ">
+        <label htmlFor="etapeId">Étape concernée (facultatif)</label>
+        <select id="etapeId" name="etapeId" value={valeurs.etapeId} onChange={modifier}>
+          <option value="">Aucune en particulier</option>
+          {etapes.map((etape) => (
+            <option key={etape.id} value={etape.id}>
+              {etape.titre}
+            </option>
+          ))}
+        </select>
       </div>
 
       <button type="submit" disabled={envoiEnCours}>

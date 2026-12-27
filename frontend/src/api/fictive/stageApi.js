@@ -1,5 +1,5 @@
 import { stagesFictifs } from './donneesFictives.js'
-import { ErreurApi } from './erreurApi.js'
+import { ErreurApi } from '../erreurApi.js'
 
 // Version fictive : les stages vivent en mémoire et reviennent à zéro au rechargement.
 let stages = stagesFictifs

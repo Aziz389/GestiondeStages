@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { soumettreEtape } from '../api/stageApi.js'
+import { soumettreEtape } from '../api/index.js'
 
 // Bouton de l'étudiant, sous une étape pas encore soumise ou rejetée.
-export default function SoumettreEtape({ etape, onSoumission }) {
+// « principale » : bouton plein pour la prochaine étape, discret pour les suivantes.
+export default function SoumettreEtape({ etape, principale, onSoumission }) {
   const [erreur, setErreur] = useState(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
 
@@ -25,7 +26,12 @@ export default function SoumettreEtape({ etape, onSoumission }) {
           {erreur.message}
         </p>
       )}
-      <button type="button" disabled={envoiEnCours} onClick={soumettre}>
+      <button
+        type="button"
+        className={principale ? undefined : 'bouton-secondaire'}
+        disabled={envoiEnCours}
+        onClick={soumettre}
+      >
         {etape.statut === 'REJETEE' ? 'Soumettre à nouveau' : 'Soumettre l’étape'}
       </button>
     </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { rejeterEtape, validerEtape } from '../api/stageApi.js'
+import { rejeterEtape, validerEtape } from '../api/index.js'
 
-// Commentaire + boutons Valider / Rejeter, sous une étape soumise.
+// Commentaire + boutons « Valider » et « Demander une correction » (rejeter), sous une étape soumise.
 export default function DecisionEtape({ etape, onDecision }) {
   const [commentaire, setCommentaire] = useState('')
   const [erreur, setErreur] = useState(null)
@@ -30,7 +30,7 @@ export default function DecisionEtape({ etape, onDecision }) {
         </p>
       )}
       <div className="champ">
-        <label htmlFor={idCommentaire}>Commentaire (facultatif)</label>
+        <label htmlFor={idCommentaire}>Commentaire pour l’étudiant (facultatif)</label>
         <textarea
           id={idCommentaire}
           rows="2"
@@ -49,7 +49,7 @@ export default function DecisionEtape({ etape, onDecision }) {
           disabled={envoiEnCours}
           onClick={() => decider(rejeterEtape)}
         >
-          Rejeter l’étape
+          Demander une correction
         </button>
       </div>
     </div>

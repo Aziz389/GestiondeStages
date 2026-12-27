@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getObservations } from '../api/observationApi.js'
+import { getObservations } from '../api/index.js'
 import FormulaireObservation from './FormulaireObservation.jsx'
 import ListeObservations from './ListeObservations.jsx'
 

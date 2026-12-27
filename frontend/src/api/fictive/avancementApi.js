@@ -1,5 +1,5 @@
 import { avancementsFictifs, stageFictif } from './donneesFictives.js'
-import { ErreurApi } from './erreurApi.js'
+import { ErreurApi } from '../erreurApi.js'
 
 // Version fictive : la liste vit en mémoire et revient à zéro au rechargement.
 let avancements = [...avancementsFictifs]

@@ -1,5 +1,5 @@
 import { reunionsFictives } from './donneesFictives.js'
-import { ErreurApi } from './erreurApi.js'
+import { ErreurApi } from '../erreurApi.js'
 
 // Version fictive : les réunions vivent en mémoire et reviennent à zéro au rechargement.
 let reunions = reunionsFictives

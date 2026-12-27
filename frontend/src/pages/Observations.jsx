@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getMesObservations } from '../api/observationApi.js'
+import { getMesObservations } from '../api/index.js'
 import ListeObservations from '../components/ListeObservations.jsx'
+import TitrePage from '../components/TitrePage.jsx'
 
 // Lecture seule : c'est l'encadrant qui écrit les observations.
 export default function Observations() {
@@ -18,7 +19,7 @@ export default function Observations() {
 
   return (
     <>
-      <h1>Observations</h1>
+      <TitrePage titre="Observations">Les remarques et conseils de votre encadrant.</TitrePage>
       <section className="carte">
         <h2>Retours de mon encadrant</h2>
         <ListeObservations observations={observations} />

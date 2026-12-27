@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { annulerReunion, marquerEffectuee, modifierReunion } from '../api/reunionApi.js'
+import { annulerReunion, marquerEffectuee, modifierReunion } from '../api/index.js'
 import FormulaireReunion from './FormulaireReunion.jsx'
 
 // Actions de l'enseignant sur une réunion planifiée.

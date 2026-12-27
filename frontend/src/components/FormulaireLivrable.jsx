@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { deposerLivrable } from '../api/livrableApi.js'
+import { deposerLivrable } from '../api/index.js'
 
 const VIDE = { titre: '', lien: '', description: '', etapeId: '' }
 
@@ -51,7 +51,7 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
 
       <div className="champs-ligne">
         <div className="champ">
-          <label htmlFor="titre">Titre</label>
+          <label htmlFor="titre">Nom du document</label>
           <input
             id="titre"
             name="titre"
@@ -79,7 +79,7 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
       </div>
 
       <div className="champ">
-        <label htmlFor="lien">Lien vers le livrable</label>
+        <label htmlFor="lien">Lien du document</label>
         <input
           id="lien"
           name="lien"
@@ -87,9 +87,13 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
           placeholder="https://…"
           maxLength={1000}
           required
+          aria-describedby="aide-lien"
           value={valeurs.lien}
           onChange={modifier}
         />
+        <span id="aide-lien" className="discret">
+          Copiez le lien de partage (Google Drive, GitHub…) et collez-le ici.
+        </span>
         {erreur?.champs?.lien && (
           <span className="champ-erreur">Ce champ {erreur.champs.lien}</span>
         )}

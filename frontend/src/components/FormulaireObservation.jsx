@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ajouterObservation } from '../api/observationApi.js'
-import { getReunions } from '../api/reunionApi.js'
+import { ajouterObservation, getReunions } from '../api/index.js'
 import { formaterDateHeure } from '../utils/format.js'
 
 export default function FormulaireObservation({ stageId, onAjout, onFermer }) {

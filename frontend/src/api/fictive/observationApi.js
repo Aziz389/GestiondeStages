@@ -1,5 +1,5 @@
 import { observationsFictives } from './donneesFictives.js'
-import { ErreurApi } from './erreurApi.js'
+import { ErreurApi } from '../erreurApi.js'
 import { getReunions } from './reunionApi.js'
 import { getMonStage, getStage } from './stageApi.js'
 
