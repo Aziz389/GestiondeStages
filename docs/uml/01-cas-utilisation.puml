@@ -1,0 +1,63 @@
+@startuml 01-cas-utilisation
+!pragma layout smetana
+title Gestion des stages : diagramme de cas d'utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Utilisateur" as U
+actor "Administrateur\npédagogique" as A
+actor "Enseignant\nencadrant" as E
+actor "Étudiant\nstagiaire" as S
+
+U <|-- A
+U <|-- E
+U <|-- S
+
+rectangle "Application de gestion des stages" {
+  usecase "S'authentifier" as UC0
+
+  usecase "Gérer les étudiants" as A1
+  usecase "Gérer les enseignants" as A2
+  usecase "Gérer les entreprises\nd'accueil" as A3
+  usecase "Affecter un enseignant\nencadrant à un étudiant" as A4
+  usecase "Gérer les stages" as A5
+  usecase "Consulter les statistiques" as A6
+
+  usecase "Consulter ses étudiants" as E1
+  usecase "Gérer les réunions\nde suivi" as E2
+  usecase "Ajouter une observation\nou une recommandation" as E3
+  usecase "Valider ou rejeter\nune étape" as E4
+
+  usecase "Consulter son stage" as S1
+  usecase "Déclarer l'avancement" as S2
+  usecase "Déposer un livrable\n(lien)" as S3
+  usecase "Soumettre une étape" as S4
+  usecase "Consulter les observations\nde son encadrant" as S5
+}
+
+U --> UC0
+
+A --> A1
+A --> A2
+A --> A3
+A --> A4
+A --> A5
+A --> A6
+
+E --> E1
+E --> E2
+E --> E3
+E --> E4
+
+S --> S1
+S --> S2
+S --> S3
+S --> S4
+S --> S5
+
+note right of E4
+  Seulement l'encadrant de l'étudiant,
+  étape SOUMISE et étape précédente VALIDEE
+end note
+@enduml

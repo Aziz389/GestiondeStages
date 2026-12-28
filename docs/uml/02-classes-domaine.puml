@@ -1,0 +1,166 @@
+@startuml 02-classes-domaine
+!pragma layout smetana
+title Gestion des stages : diagramme de classes du domaine (paquetage entity)
+hide empty methods
+skinparam classAttributeIconSize 0
+
+abstract class Utilisateur <<Entity>> {
+  - id : Long
+  - nom : String
+  - prenom : String
+  - email : String {unique}
+  - motDePasse : String
+  - role : Role
+  - actif : boolean
+}
+
+class Admin <<Entity>>
+
+class Enseignant <<Entity>> {
+  - grade : String
+  - departement : String
+  - specialite : String
+}
+
+class Etudiant <<Entity>> {
+  - matricule : String {unique}
+  - filiere : String
+  - niveau : String
+}
+
+class Entreprise <<Entity>> {
+  - id : Long
+  - nom : String
+  - secteur : String
+  - adresse : String
+  - ville : String
+  - email : String
+  - telephone : String
+}
+
+class Stage <<Entity>> {
+  - id : Long
+  - sujet : String
+  - description : String
+  - dateDebut : LocalDate
+  - dateFin : LocalDate
+  - tuteurEntreprise : String
+  - statut : StatutStage
+}
+
+class EtapeStage <<Entity>> {
+  - id : Long
+  - titre : String
+  - ordre : int
+  - dateLimite : LocalDate
+  - statut : StatutEtape
+  - dateValidation : LocalDate
+  - commentaireValidation : String
+}
+
+class Avancement <<Entity>> {
+  - id : Long
+  - date : LocalDate
+  - description : String
+  - pourcentage : int
+}
+
+class Livrable <<Entity>> {
+  - id : Long
+  - titre : String
+  - lien : String
+  - description : String
+  - dateDepot : LocalDate
+}
+
+class Reunion <<Entity>> {
+  - id : Long
+  - dateHeure : LocalDateTime
+  - lieu : String
+  - ordreDuJour : String
+  - compteRendu : String
+  - statut : StatutReunion
+}
+
+class Observation <<Entity>> {
+  - id : Long
+  - date : LocalDate
+  - contenu : String
+  - type : TypeObservation
+}
+
+enum Role {
+  ADMIN
+  ENSEIGNANT
+  ETUDIANT
+}
+
+enum StatutStage {
+  EN_ATTENTE
+  EN_COURS
+  TERMINE
+  VALIDE
+  ANNULE
+}
+
+enum StatutEtape {
+  A_FAIRE
+  EN_COURS
+  SOUMISE
+  VALIDEE
+  REJETEE
+}
+
+enum StatutReunion {
+  PLANIFIEE
+  EFFECTUEE
+  ANNULEE
+}
+
+enum TypeObservation {
+  OBSERVATION
+  RECOMMANDATION
+}
+
+' Héritage JPA (stratégie JOINED)
+Utilisateur <|-- Admin
+Utilisateur <|-- Enseignant
+Utilisateur <|-- Etudiant
+
+' Associations
+Etudiant "*" --> "0..1" Enseignant : encadrant
+Stage "0..1" --> "1" Etudiant : etudiant
+Stage "*" --> "1" Entreprise : entreprise
+
+Stage "1" *-- "*" EtapeStage : etapes
+Stage "1" *-- "*" Avancement : avancements
+Stage "1" *-- "*" Livrable : livrables
+Stage "1" *-- "*" Reunion : reunions
+Stage "1" *-- "*" Observation : observations
+
+Avancement "*" --> "0..1" EtapeStage : etape
+Livrable "*" --> "0..1" EtapeStage : etape
+Observation "*" --> "1" Enseignant : auteur
+Observation "*" --> "0..1" Reunion : reunion
+
+' Enums utilisés
+Utilisateur ..> Role
+Stage ..> StatutStage
+EtapeStage ..> StatutEtape
+Reunion ..> StatutReunion
+Observation ..> TypeObservation
+
+note top of Utilisateur
+  @Inheritance(strategy = JOINED) :
+  une table par classe, jointe sur l'id.
+  motDePasse est haché avec BCrypt.
+end note
+
+note bottom of Stage
+  Un étudiant a au plus un stage (@OneToOne unique).
+  dateFin > dateDebut.
+  À la création : 4 étapes (Cahier des charges,
+  Conception, Réalisation, Rapport final).
+  Composition = cascade ALL + orphanRemoval.
+end note
+@enduml
