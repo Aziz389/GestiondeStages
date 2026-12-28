@@ -4,12 +4,15 @@ import java.util.List;
 
 import tn.iit.stages.entity.Avancement;
 import tn.iit.stages.entity.Livrable;
+import tn.iit.stages.exception.AccesRefuseException;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 
 /**
  * Ce que l'étudiant déclare sur son propre stage.
- * Lève {@link RessourceIntrouvableException} si l'étudiant n'a pas de stage ou si un id est inconnu.
+ * Déclarer ou déposer lève {@link RessourceIntrouvableException} si l'étudiant n'a pas de stage, et
+ * {@link RegleMetierException} si le stage n'est pas EN_COURS ou si l'étape n'est pas dans ce stage.
+ * Les lectures lèvent {@link AccesRefuseException} si l'utilisateur connecté n'a pas accès au stage.
  */
 public interface SuiviEtudiantService {
 

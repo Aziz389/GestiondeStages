@@ -15,15 +15,20 @@ public interface EnseignantService {
     Enseignant findById(Long id);
 
     /**
-     * Crée le compte et hache le mot de passe reçu en clair.
+     * Crée le compte et hache le mot de passe reçu en clair. Le rôle est toujours ENSEIGNANT.
      *
      * @throws DoublonException si l'email est déjà utilisé
+     * @throws RegleMetierException si le mot de passe est vide ou trop long
      */
     Enseignant create(Enseignant enseignant);
 
-    /** @throws DoublonException si l'email est déjà utilisé par un autre compte */
+    /**
+     * Sans nouveau mot de passe, l'ancien est gardé. L'état du compte ne change pas.
+     *
+     * @throws DoublonException si l'email est déjà utilisé par un autre compte
+     */
     Enseignant update(Long id, Enseignant enseignant);
 
-    /** @throws RegleMetierException si l'enseignant encadre encore des étudiants */
+    /** @throws RegleMetierException s'il encadre encore des étudiants ou a écrit des observations */
     void delete(Long id);
 }

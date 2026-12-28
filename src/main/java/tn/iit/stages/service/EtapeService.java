@@ -7,10 +7,17 @@ import tn.iit.stages.exception.AccesRefuseException;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
 
-/** Suivi des étapes d'un stage. Un id inconnu lève {@link RessourceIntrouvableException}. */
+/**
+ * Suivi des étapes d'un stage. Un id inconnu lève {@link RessourceIntrouvableException}.
+ * Hors d'un stage EN_COURS, toute modification lève {@link RegleMetierException}.
+ */
 public interface EtapeService {
 
-    /** Étapes du stage, dans l'ordre. */
+    /**
+     * Étapes du stage, dans l'ordre.
+     *
+     * @throws AccesRefuseException si l'utilisateur connecté n'a pas accès à ce stage
+     */
     List<EtapeStage> findByStage(Long stageId);
 
     /**

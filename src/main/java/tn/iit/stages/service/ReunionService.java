@@ -10,8 +10,9 @@ import tn.iit.stages.exception.RessourceIntrouvableException;
 /**
  * Réunions de suivi. Un id inconnu lève {@link RessourceIntrouvableException}.
  * Les méthodes qui modifient une réunion lèvent {@link AccesRefuseException} si l'enseignant
- * n'est pas l'encadrant de l'étudiant, et {@link RegleMetierException} si une réunion
- * existante n'est plus PLANIFIEE.
+ * n'est pas l'encadrant de l'étudiant, et {@link RegleMetierException} si le stage n'est pas EN_COURS
+ * ou si une réunion existante n'est plus PLANIFIEE. findByStage et findById lèvent
+ * {@link AccesRefuseException} si l'utilisateur connecté n'a pas accès au stage.
  */
 public interface ReunionService {
 
