@@ -26,6 +26,8 @@ Ou lancer `GestionStagesApplication` depuis l'IDE (profil `dev` par défaut).
 docker compose up --build       # l'app complète doit démarrer dans Docker
 ```
 
+GitHub refait ces deux vérifications sur chaque Pull Request (`.github/workflows/ci.yml`). On ne fusionne que si « Tests » et « Docker » sont verts. En cas d'échec, l'onglet *Checks* de la PR montre l'erreur.
+
 ## Structure
 
 | Paquetage | Responsable |
