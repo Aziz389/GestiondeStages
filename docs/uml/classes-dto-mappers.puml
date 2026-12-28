@@ -66,6 +66,9 @@ class SuiviMapper <<Component>> #E3F0D8 {
   + toDto(Avancement | Livrable | Reunion | Observation)
   + toEntity(...Request)
 }
+class StatistiquesMapper <<Component>> #E3F0D8 {
+  + toDto(Statistiques)
+}
 
 ' api
 class GestionErreursApi <<RestControllerAdvice>> #FBE7C6 {
@@ -73,6 +76,10 @@ class GestionErreursApi <<RestControllerAdvice>> #FBE7C6 {
   + requeteIllisible(...)
   + parametreInvalide(...)
   + parametreManquant(...)
+  + introuvable(...)
+  + regleMetier(...)
+  + doublon(...)
+  + accesRefuse(...)
 }
 
 ' dto : réponses (API → front)
@@ -125,6 +132,12 @@ class ObservationDTO <<record>> #DCE9F7 {
   id, date, type, contenu
   auteurNom, reunionId, reunionDate
 }
+class StatistiquesDTO <<record>> #DCE9F7 {
+  nbStages, stagesParStatut
+  stagesParEntreprise
+  nbEtudiantsNonAffectes
+  tauxEtapesValidees
+}
 class ErreurDTO <<record>> #DCE9F7 {
   timestamp, status, erreur
   message, champs
@@ -153,6 +166,7 @@ SuiviMapper ..> AvancementDTO
 SuiviMapper ..> LivrableDTO
 SuiviMapper ..> ReunionDTO
 SuiviMapper ..> ObservationDTO
+StatistiquesMapper ..> StatistiquesDTO
 GestionErreursApi ..> ErreurDTO
 
 ' Liens entre classes

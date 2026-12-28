@@ -15,7 +15,22 @@ Textes de départ pour le rapport.
 - Le contrôleur ne contient aucune règle métier et n'accède jamais au repository.
 - Toutes les erreurs passent par `GestionErreursApi` et ont le même format, `ErreurDTO`. Le front les traite donc d'une seule façon.
 
-**État.** Le front utilise encore des données fictives. Le contrôleur, le service, le repository et l'erreur 409 suivent le contrat de l'équipe : à vérifier quand les issues #2, #3, #5 et #13 seront terminées.
+**État.** Le front, le contrôleur, le mapper et la gestion des erreurs sont codés, et testés avec un service simulé. La partie entre le service et la base suit le contrat : à vérifier avec l'implémentation des services (#5). Avant le login (#6), l'identifiant de l'étudiant est envoyé dans l'adresse (`?etudiantId=`) ; ensuite, il viendra de la session.
+
+## Classes des contrôleurs REST
+
+![Classes des contrôleurs REST](classes-controleurs-rest.png)
+
+**Ce qu'il représente.** Les 10 contrôleurs de l'API, la route de chaque méthode et les services appelés. Les mappers utilisés sont écrits dans chaque classe ; leur détail est dans le diagramme suivant.
+
+**Pourquoi cette conception.**
+
+- Un contrôleur par ressource (étudiants, stages, réunions…) : chaque classe reste courte et une route se retrouve vite.
+- Deux contrôleurs suivent un acteur plutôt qu'une ressource : `EspaceEtudiantRestController` et `EspaceEnseignantRestController`. Ils répondent à « mon stage » et « mes étudiants », et réunissent plusieurs services.
+- Les contrôleurs dépendent des interfaces de service, jamais de leurs implémentations ni des repositories. On a donc pu les écrire et les tester avant que les services soient codés.
+- La méthode HTTP dit l'intention : `GET` lit, `POST` crée (201), `PUT` remplace, `PATCH` change une partie, `DELETE` supprime (204).
+
+**État.** `/api/auth/login` et `/api/auth/me` seront ajoutées avec le login (#6).
 
 ## Classes des DTO et des mappers
 
@@ -30,5 +45,6 @@ Textes de départ pour le rapport.
 - Les DTO sont des `record` : ils transportent des données et ne sont pas modifiables.
 - `StageDTO` sert aux listes et `StageDetailDTO` ajoute les étapes : une liste ne transporte pas de données inutiles.
 - Les mappers sont écrits à la main : aucune dépendance en plus, et chaque conversion se lit et se teste facilement.
+- `GestionErreursApi` donne à chaque exception métier son statut HTTP : 404 si l'objet n'existe pas, 409 si une règle est violée ou en cas de doublon, 403 si l'accès est refusé.
 
-**État.** Les contrôleurs REST et `StatistiquesDTO` seront ajoutés avec l'issue #13.
+**État.** `UtilisateurMapper` et `UtilisateurDTO` serviront aux routes de connexion (#6).

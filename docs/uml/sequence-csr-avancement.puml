@@ -8,10 +8,10 @@ autonumber
 actor "Étudiant" as E
 box "Navigateur (React)" #EEF4FA
   participant "FormulaireAvancement" as F
-  participant "avancementApi" as A
+  participant "api (reelle.js, client.js)" as A
 end box
 box "Spring Boot" #F3F7EE
-  participant "Contrôleur REST" as C
+  participant "EspaceEtudiant\nRestController" as C
   participant "SuiviMapper" as M
   participant "SuiviEtudiantService" as S
   participant "AvancementRepository" as R
@@ -24,7 +24,7 @@ activate F
 F -> F : preventDefault()\n(la page n'est pas rechargée)
 F -> A : declarerAvancement(valeurs)
 activate A
-A -> C : POST /api/etudiant/avancements\nAvancementRequest (JSON)
+A -> C : fetch POST /api/etudiant/avancements\nAvancementRequest (JSON)
 activate C
 C -> C : Bean Validation (@Valid)
 
@@ -68,7 +68,7 @@ else données valides
     deactivate C
     A --> F : AvancementDTO
     deactivate A
-    F --> E : la barre et l'historique\nsont mis à jour, sans recharger
+    F --> E : le formulaire se ferme, la barre et\nl'historique sont mis à jour sans recharger
     deactivate F
   end
 end
