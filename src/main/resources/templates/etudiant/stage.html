@@ -53,7 +53,7 @@
                 <div class="dash-heading">
                     <strong th:text="|${i.count}. ${e.titre}|"></strong>
                     <span th:text="${e.statut}"></span>
-                    <form method="post" th:if="${modifiable and (e.statut == 'À faire' or e.statut == 'Rejetée') and (i.first or suivi.etapes[i.index - 1].statut == 'Validée')}"
+                    <form method="post" th:if="${modifiable and (e.statut == 'À faire' or e.statut == 'En cours' or e.statut == 'Rejetée') and (i.first or suivi.etapes[i.index - 1].statut == 'Validée')}"
                           th:action="@{/etudiant/etapes/{ordre}/soumettre(ordre=${i.count},etudiantId=${etudiant.id})}">
                         <button class="btn action py-2" th:text="${e.statut == 'Rejetée' ? 'Soumettre à nouveau' : 'Soumettre à l’encadrant'}"></button>
                     </form>

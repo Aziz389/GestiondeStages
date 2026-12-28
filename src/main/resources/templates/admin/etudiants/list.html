@@ -10,6 +10,7 @@
         <h1>Étudiants <small th:text="${etudiants.size()}"></small></h1>
         <a class="btn action" th:href="@{/admin/etudiants/new}">+ Ajouter un étudiant</a>
     </div>
+    <div th:if="${erreur}" class="alert alert-danger" role="alert" th:text="${erreur}"></div>
     <div th:if="${succes}" class="alert alert-success mb-0" role="status" th:text="${succes}"></div>
     <article>
         <form class="filters" method="get" th:action="@{/admin/etudiants}">

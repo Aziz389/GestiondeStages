@@ -12,7 +12,7 @@
         <div><p class="eyebrow" th:text="|${stage.entreprise.nom} · ${libelles[stage.statut]}|"></p>
             <h1 th:text="${stage.etudiant.nomComplet()}"></h1>
             <p class="mt-2 mb-0" th:text="${stage.infos.sujet}"></p></div>
-        <a class="btn action" th:href="@{/enseignant/stages/{id}/reunions/new(id=${stage.id},enseignantId=${prof.id})}">Planifier une réunion</a>
+        <a th:if="${maquette or stage.statut == 'EN_COURS'}" class="btn action" th:href="@{/enseignant/stages/{id}/reunions/new(id=${stage.id},enseignantId=${prof.id})}">Planifier une réunion</a>
     </div>
     <div class="charts">
         <article>
@@ -20,7 +20,7 @@
             <div class="border-top py-3" th:each="e,i : ${suivi.etapes}">
                 <div class="dash-heading"><strong th:text="|${i.count}. ${e.titre}|"></strong><span th:text="${e.statut}"></span></div>
                 <p class="text-break" th:if="${!e.commentaire.isEmpty()}" th:text="${e.commentaire}"></p>
-                <form th:if="${e.statut == 'Soumise'}" method="post"
+                <form th:if="${(maquette or stage.statut == 'EN_COURS') and e.statut == 'Soumise'}" method="post"
                       th:action="@{/enseignant/stages/{id}/etapes/{index}(id=${stage.id},index=${i.index},enseignantId=${prof.id})}">
                     <label class="w-100 my-2">Commentaire
                         <textarea class="form-control" rows="2" name="commentaire" maxlength="1000"></textarea>
@@ -55,7 +55,7 @@
             <div class="dash-heading"><strong th:text="|${#temporals.format(r.infos.dateHeure,'dd/MM/yyyy · HH:mm')} · ${r.infos.lieu}|"></strong><span th:text="${r.statut}"></span></div>
             <p th:text="${r.infos.ordreDuJour}"></p>
             <p th:if="${r.statut == 'Effectuée'}" th:text="|Compte rendu · ${r.compteRendu}|"></p>
-            <div class="d-flex flex-wrap align-items-start gap-3" th:if="${r.statut == 'Planifiée'}">
+            <div class="d-flex flex-wrap align-items-start gap-3" th:if="${(maquette or stage.statut == 'EN_COURS') and r.statut == 'Planifiée'}">
                 <a th:href="@{/enseignant/stages/{id}/reunions/{rid}/edit(id=${stage.id},rid=${r.id},enseignantId=${prof.id})}">Modifier</a>
                 <details><summary>Saisir le compte rendu</summary>
                     <form method="post" th:action="@{/enseignant/stages/{id}/reunions/{rid}/compte-rendu(id=${stage.id},rid=${r.id},enseignantId=${prof.id})}">
@@ -73,7 +73,7 @@
     </article>
     <article>
         <div class="dash-heading"><h2>Observations et recommandations</h2>
-            <a th:href="@{/enseignant/stages/{id}/observations/new(id=${stage.id},enseignantId=${prof.id})}">+ Ajouter un message</a></div>
+            <a th:if="${maquette or stage.statut == 'EN_COURS'}" th:href="@{/enseignant/stages/{id}/observations/new(id=${stage.id},enseignantId=${prof.id})}">+ Ajouter un message</a></div>
         <p th:if="${suivi.notes.isEmpty()}">Aucun message enregistré.</p>
         <div class="border-top py-3 text-break" th:each="n : ${suivi.notes}">
             <strong th:text="|${n.infos.type} · ${n.auteur} · ${#temporals.format(n.date,'dd/MM/yyyy')}|"></strong>

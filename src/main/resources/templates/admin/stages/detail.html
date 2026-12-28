@@ -7,6 +7,11 @@
         <span class="demo" th:if="${maquette}">Maquette · Données de session</span>
     </div>
     <div class="alert alert-success mb-0" role="status" th:if="${succes}" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" role="alert" th:text="${erreur}"></div>
+    <form th:if="${!maquette and stage.statut == 'EN_ATTENTE' and stage.etudiant.encadrant != null}"
+          method="post" th:action="@{/admin/stages/{id}/demarrer(id=${stage.id})}">
+        <button class="btn action" type="submit">Démarrer le stage</button>
+    </form>
     <article class="text-break">
         <div class="dash-heading">
             <h1 th:text="${stage.infos.sujet}"></h1>

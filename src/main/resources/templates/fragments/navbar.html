@@ -14,8 +14,8 @@
         </div>
         <div class="links" sec:authorize="hasRole('ETUDIANT')">
             <a th:href="@{/etudiant}">Mon stage</a>
-            <a th:href="@{/etudiant/avancements/new}">Avancement</a>
-            <a th:href="@{/etudiant/livrables/new}">Livrables</a>
+            <a th:if="${modifiable == true}" th:href="@{/etudiant/avancements/new}">Avancement</a>
+            <a th:if="${modifiable == true}" th:href="@{/etudiant/livrables/new}">Livrables</a>
             <a th:href="@{/etudiant/observations}">Observations</a>
         </div>
         <form sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}">

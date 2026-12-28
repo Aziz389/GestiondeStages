@@ -7,10 +7,11 @@
         <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
     </div>
     <article class="student-card">
-        <h1>Supprimer cette fiche ?</h1>
+        <h1 th:text="${stageLie == true ? 'Suppression impossible' : 'Supprimer cette fiche ?'}"></h1>
+        <p th:if="${stageLie == true}">Cet étudiant a un stage. Sa fiche doit être conservée.</p>
         <p class="my-3" th:text="|${etudiant.nomComplet()} · ${etudiant.infos.matricule}|"></p>
         <p th:if="${maquette}">Le stage associé, s’il existe, disparaîtra aussi de cette simulation.</p>
-        <form method="post" th:action="@{/admin/etudiants/{id}/delete(id=${etudiant.id})}">
+        <form th:unless="${stageLie == true}" method="post" th:action="@{/admin/etudiants/{id}/delete(id=${etudiant.id})}">
             <a class="me-3" th:href="@{/admin/etudiants}">Annuler</a>
             <button class="btn btn-danger">Confirmer la suppression</button>
         </form>
