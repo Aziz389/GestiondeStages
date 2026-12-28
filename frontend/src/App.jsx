@@ -8,13 +8,15 @@ import MonStage from './pages/MonStage.jsx'
 import Observations from './pages/Observations.jsx'
 
 const LIENS_ETUDIANT = [
-  { adresse: '/etudiant/stage', libelle: 'Mon stage' },
-  { adresse: '/etudiant/avancements', libelle: 'Avancements' },
-  { adresse: '/etudiant/livrables', libelle: 'Livrables' },
-  { adresse: '/etudiant/observations', libelle: 'Observations' },
+  { adresse: '/etudiant/stage', libelle: 'Mon stage', icone: 'stage' },
+  { adresse: '/etudiant/avancements', libelle: 'Avancements', icone: 'avancement' },
+  { adresse: '/etudiant/livrables', libelle: 'Livrables', icone: 'livrable' },
+  { adresse: '/etudiant/observations', libelle: 'Observations', icone: 'observation' },
 ]
 
-const LIENS_ENSEIGNANT = [{ adresse: '/enseignant/etudiants', libelle: 'Mes étudiants' }]
+const LIENS_ENSEIGNANT = [
+  { adresse: '/enseignant/etudiants', libelle: 'Mes étudiants', icone: 'etudiants' },
+]
 
 export default function App() {
   return (

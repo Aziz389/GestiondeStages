@@ -8,6 +8,8 @@ export default function Avancements() {
   const [etapes, setEtapes] = useState([])
   const [avancements, setAvancements] = useState(null)
   const [erreur, setErreur] = useState(null)
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
+  const [message, setMessage] = useState(null)
 
   useEffect(() => {
     // Les deux appels partent en même temps ; on attend que les deux finissent.
@@ -18,6 +20,17 @@ export default function Avancements() {
       })
       .catch((e) => setErreur(e.message))
   }, [])
+
+  function ouvrir() {
+    setMessage(null)
+    setFormulaireOuvert(true)
+  }
+
+  function ajouter(nouveau) {
+    setAvancements([...avancements, nouveau])
+    setFormulaireOuvert(false)
+    setMessage('Avancement enregistré.')
+  }
 
   if (erreur) return <p role="alert">Impossible de charger les avancements : {erreur}</p>
   if (!avancements) return <p>Chargement…</p>
@@ -38,38 +51,49 @@ export default function Avancements() {
         <progress max="100" value={actuel} aria-label="Avancement actuel du stage" />
       </section>
 
-      <div className="deux-colonnes">
+      {message && (
+        <p className="message message-succes" role="status">
+          {message}
+        </p>
+      )}
+
+      {formulaireOuvert ? (
         <section className="carte">
           <h2>Déclarer un avancement</h2>
           <FormulaireAvancement
             etapes={etapes}
             actuel={actuel}
-            onAjout={(nouveau) => setAvancements([...avancements, nouveau])}
+            onAjout={ajouter}
+            onFermer={() => setFormulaireOuvert(false)}
           />
         </section>
+      ) : (
+        <button type="button" className="bouton-ajout" onClick={ouvrir}>
+          + Déclarer un avancement
+        </button>
+      )}
 
-        <section className="carte">
-          <h2>Historique</h2>
-          {avancements.length === 0 ? (
-            <p className="discret">Aucun avancement déclaré pour le moment.</p>
-          ) : (
-            <ul className="etapes">
-              {plusRecentsDAbord.map((avancement) => (
-                <li key={avancement.id} className="etape">
-                  <div className="etape-corps">
-                    <p>{avancement.description}</p>
-                    <p className="discret">
-                      {formaterDate(avancement.date)}
-                      {avancement.etapeTitre && ` · ${avancement.etapeTitre}`}
-                    </p>
-                  </div>
-                  <strong>{avancement.pourcentage} %</strong>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <section className="carte">
+        <h2>Historique</h2>
+        {avancements.length === 0 ? (
+          <p className="discret">Aucun avancement déclaré pour le moment.</p>
+        ) : (
+          <ul className="etapes">
+            {plusRecentsDAbord.map((avancement) => (
+              <li key={avancement.id} className="etape">
+                <div className="etape-corps">
+                  <p>{avancement.description}</p>
+                  <p className="discret">
+                    {formaterDate(avancement.date)}
+                    {avancement.etapeTitre && ` · ${avancement.etapeTitre}`}
+                  </p>
+                </div>
+                <strong>{avancement.pourcentage} %</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   )
 }

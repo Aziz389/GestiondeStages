@@ -2,23 +2,20 @@ import { useState } from 'react'
 import { declarerAvancement } from '../api/index.js'
 
 // « actuel » : dernier pourcentage déclaré. On part de lui, car il ne peut pas baisser.
-export default function FormulaireAvancement({ etapes, actuel, onAjout }) {
+export default function FormulaireAvancement({ etapes, actuel, onAjout, onFermer }) {
   const [valeurs, setValeurs] = useState({ description: '', pourcentage: actuel, etapeId: '' })
   const [erreur, setErreur] = useState(null)
-  const [succes, setSucces] = useState(false)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
 
   // Un seul gestionnaire pour tous les champs : « name » dit lequel a changé.
   function modifier(evenement) {
     const { name, value } = evenement.target
     setValeurs({ ...valeurs, [name]: value })
-    setSucces(false)
   }
 
   async function envoyer(evenement) {
     evenement.preventDefault() // empêche le navigateur de recharger la page
     setErreur(null)
-    setSucces(false)
     setEnvoiEnCours(true)
     try {
       // Un champ HTML donne toujours du texte : on convertit en nombres.
@@ -28,8 +25,6 @@ export default function FormulaireAvancement({ etapes, actuel, onAjout }) {
         etapeId: valeurs.etapeId ? Number(valeurs.etapeId) : null,
       })
       onAjout(nouveau)
-      setValeurs({ description: '', pourcentage: nouveau.pourcentage, etapeId: '' })
-      setSucces(true)
     } catch (e) {
       setErreur(e)
     } finally {
@@ -44,16 +39,12 @@ export default function FormulaireAvancement({ etapes, actuel, onAjout }) {
           {erreur.message}
         </p>
       )}
-      {succes && (
-        <p className="message message-succes" role="status">
-          Avancement enregistré.
-        </p>
-      )}
 
       <div className="champ">
         <label htmlFor="description">Qu’avez-vous fait ?</label>
         <textarea
           id="description"
+          autoFocus
           name="description"
           rows="4"
           maxLength={2000}
@@ -108,9 +99,14 @@ export default function FormulaireAvancement({ etapes, actuel, onAjout }) {
         </select>
       </div>
 
-      <button type="submit" disabled={envoiEnCours}>
-        {envoiEnCours ? 'Envoi…' : "Déclarer l'avancement"}
-      </button>
+      <div className="boutons">
+        <button type="submit" disabled={envoiEnCours}>
+          {envoiEnCours ? 'Envoi…' : "Déclarer l'avancement"}
+        </button>
+        <button type="button" className="bouton-secondaire" onClick={onFermer}>
+          Fermer
+        </button>
+      </div>
     </form>
   )
 }
