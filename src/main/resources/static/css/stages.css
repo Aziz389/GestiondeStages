@@ -1,0 +1,47 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f3f7f6;
+    color: #123739;
+    font-family: system-ui, sans-serif;
+}
+nav { background: white; border-bottom: 1px solid #dce7e4; }
+nav a { color: #125d57; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.brand { font-size: 1.25rem; font-weight: 650; }
+.brand b { background: #09564f; color: white; padding: .25rem .55rem; border-radius: .5rem; }
+.links { display: flex; flex-wrap: wrap; gap: 1rem; }
+.portal, .problem, .welcome {
+    background: white;
+    max-width: 960px;
+    margin: auto;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 18px 55px #12373912;
+}
+.portal { display: grid; grid-template-columns: 46% 54%; }
+.campus { background: #09564f; color: white; display: flex; flex-direction: column; }
+.campus p { color: #a9ebd7; margin: 3rem 3rem 1rem; }
+.campus h2 { margin: 0 3rem 2rem; font-size: clamp(1.7rem, 3vw, 2.45rem); }
+.campus svg { width: 100%; margin-top: auto; }
+.eyebrow { text-transform: uppercase; font-size: .78rem; font-weight: 700; letter-spacing: .15em; }
+h1, h2 { font-weight: 700; letter-spacing: -.035em; }
+.signin, .problem, .welcome { padding: clamp(1.5rem, 5vw, 4rem); align-self: center; }
+.welcome { background: #09564f; color: white; }
+.welcome h1 { max-width: 18ch; font-size: clamp(2rem, 5vw, 3.8rem); }
+.welcome .lead { max-width: 54ch; margin-top: 1.25rem; }
+.welcome .action { background: #ffca79; color: #123739; }
+.welcome .action:hover { background: #ffdda6; }
+.form-label { font-weight: 600; }
+.form-control, .action { padding: .8rem 1rem; border-radius: .65rem; }
+.form-control:focus { border-color: #08756a; box-shadow: 0 0 0 .2rem #08756a30; }
+.action { background: #09685f; color: white; font-weight: 600; }
+.action:hover, .action:focus-visible { background: #064a43; color: white; }
+footer { color: #506766; }
+@media (max-width: 767px) {
+    .portal { grid-template-columns: 1fr; }
+    .campus svg { display: none; }
+    .campus p { margin: 1.5rem 1.5rem .5rem; }
+    .campus h2 { margin: 0 1.5rem 1.5rem; font-size: 1.4rem; }
+}

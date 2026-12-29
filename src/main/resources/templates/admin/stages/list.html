@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Stages', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div th:if="${succes}" role="status" class="alert alert-success" th:text="${succes}"></div>
+    <div class="dash-heading">
+        <a th:href="@{/admin}">← Tableau de bord</a>
+        <span class="demo" th:if="${maquette}">Maquette · Données de session</span>
+    </div>
+    <div class="dash-heading">
+        <h1>Stages <small th:text="${stages.size()}"></small></h1>
+        <a class="btn action" th:href="@{/admin/stages/new}">+ Créer un stage</a>
+    </div>
+    <article>
+        <form class="filters" th:action="@{/admin/stages}" method="get">
+            <label>Statut
+                <select class="form-select" name="statut">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="s : ${libelles}" th:value="${s.key}" th:selected="${s.key == statut}" th:text="${s.value}"></option>
+                </select>
+            </label>
+            <label>Entreprise
+                <select class="form-select" name="entrepriseId">
+                    <option value="">Toutes les entreprises</option>
+                    <option th:each="e : ${entreprises}" th:value="${e.id}" th:selected="${e.id == entrepriseId}" th:text="${e.infos.nom}"></option>
+                </select>
+            </label>
+            <button class="btn action py-2">Filtrer</button>
+            <a class="py-2" th:href="@{/admin/stages}">Réinitialiser</a>
+        </form>
+        <p class="my-4 text-center" th:if="${stages.isEmpty()}">Aucun stage ne correspond à ces filtres.</p>
+        <div class="table-responsive" th:unless="${stages.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Sujet et étudiant</th><th>Entreprise</th><th>Période</th><th>Statut</th><th>Fiche</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stages}">
+                    <th scope="row"><span th:text="${s.infos.sujet}"></span><span class="subline" th:text="${s.etudiant.nomComplet()}"></span></th>
+                    <td th:text="${s.entreprise.nom}"></td>
+                    <td th:text="|${#temporals.format(s.infos.dateDebut, 'dd/MM/yyyy')} – ${#temporals.format(s.infos.dateFin, 'dd/MM/yyyy')}|"></td>
+                    <td><span class="stage-status"><i th:class="${s.statut}"></i><span th:text="${libelles[s.statut]}"></span></span></td>
+                    <td><a th:href="@{/admin/stages/{id}(id=${s.id})}" th:aria-label="|Voir le stage de ${s.etudiant.nomComplet()}|">Détails →</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+</body>
+</html>

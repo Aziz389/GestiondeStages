@@ -1,0 +1,25 @@
+<nav th:fragment="navbar" xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security" aria-label="Navigation principale">
+    <div class="container d-flex flex-wrap align-items-center gap-3 py-3">
+        <a class="brand me-auto" th:href="@{/}"><b>IIT</b> Stages</a>
+        <div class="links" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin}">Tableau de bord</a>
+            <a th:href="@{/admin/etudiants}">Étudiants</a>
+            <a th:href="@{/admin/enseignants}">Enseignants</a>
+            <a th:href="@{/admin/entreprises}">Entreprises</a>
+            <a th:href="@{/admin/stages}">Stages</a>
+        </div>
+        <div class="links" sec:authorize="hasRole('ENSEIGNANT')">
+            <a th:href="@{/enseignant}">Mes étudiants et réunions</a>
+        </div>
+        <div class="links" sec:authorize="hasRole('ETUDIANT')">
+            <a th:href="@{/etudiant}">Mon stage</a>
+            <a th:if="${modifiable == true}" th:href="@{/etudiant/avancements/new}">Avancement</a>
+            <a th:if="${modifiable == true}" th:href="@{/etudiant/livrables/new}">Livrables</a>
+            <a th:href="@{/etudiant/observations}">Observations</a>
+        </div>
+        <form sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}">
+            <button class="btn btn-outline-secondary btn-sm">Déconnexion</button>
+        </form>
+    </div>
+</nav>
