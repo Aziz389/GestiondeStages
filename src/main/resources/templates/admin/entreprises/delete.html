@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Entreprises', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin}">← Tableau de bord</a>
+        <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
+    </div>
+    <article class="student-card">
+        <h1 th:text="${stages.isEmpty() ? 'Supprimer cette fiche ?' : 'Suppression impossible'}"></h1>
+        <p class="my-3" th:text="|${entreprise.infos.nom} · ${entreprise.infos.email}|"></p>
+        <div th:unless="${stages.isEmpty()}">
+            <p>Cette entreprise est liée à des stages. Sa fiche doit être conservée.</p>
+            <ul class="mb-3">
+                <li th:each="e : ${stages}" th:text="${e.nomComplet()}"></li>
+            </ul>
+            <a class="d-inline-block mb-3" th:href="@{/admin(entreprise=${entreprise.infos.nom})} + '#stages'">Consulter les stages →</a>
+        </div>
+        <a th:href="@{/admin/entreprises}">Retour aux entreprises</a>
+        <form class="d-inline-block ms-3" th:if="${stages.isEmpty()}" method="post"
+              th:action="@{/admin/entreprises/{id}/delete(id=${entreprise.id})}">
+            <button class="btn btn-danger">Confirmer la suppression</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>
