@@ -2,6 +2,8 @@ package tn.iit.stages.web;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
 import jakarta.validation.Valid;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -70,9 +72,16 @@ public class EspaceEnseignantController {
     @PostMapping("/stages/{stageId}/etapes/{index}")
     String decision(@PathVariable long stageId, @PathVariable int index, @RequestParam String decision,
                     @RequestParam(defaultValue = "") String commentaire, Model model, RedirectAttributes flash) {
-        if (!annuaire.suivi(stageId).decider(index, decision, commentaire)) {
-            model.addAttribute("erreur", "Cette étape ne peut pas être traitée. Vérifiez son état.");
-            return "enseignant/stage";
+        model.addAttribute("indexSaisi", index);
+        model.addAttribute("commentaireSaisi", commentaire);
+        try {
+            if (!annuaire.suivi(stageId).decider(index, decision, commentaire)) {
+                model.addAttribute("erreur", "Cette étape ne peut pas être traitée. Vérifiez son état.");
+                return "enseignant/stage";
+            }
+        } catch (DoublonException | RegleMetierException ex) {
+            model.addAttribute("erreur", ex.getMessage());
+            return detail();
         }
         return retour(model, flash, "Décision enregistrée.");
     }
@@ -89,28 +98,44 @@ public class EspaceEnseignantController {
     String enregistrer(@PathVariable long stageId, @PathVariable(required = false) Long rid,
                        @Valid @ModelAttribute ReunionForm reunionForm, BindingResult erreurs,
                        Model model, RedirectAttributes flash) {
+        try {
+            if (!erreurs.hasErrors()) annuaire.suivi(stageId).enregistrer(rid, reunionForm);
+        } catch (DoublonException | RegleMetierException ex) {
+            erreurs.reject("metier", ex.getMessage());
+        }
         if (erreurs.hasErrors()) {
             model.addAttribute("rid", rid);
             return "enseignant/reunion-form";
         }
-        annuaire.suivi(stageId).enregistrer(rid, reunionForm);
         return retour(model, flash, "Réunion enregistrée.");
     }
 
     @PostMapping("/stages/{stageId}/reunions/{rid}/annuler")
     String annuler(@PathVariable long stageId, @PathVariable long rid, Model model, RedirectAttributes flash) {
-        annuaire.suivi(stageId).cloturer(rid, null);
+        try {
+            annuaire.suivi(stageId).cloturer(rid, null);
+        } catch (DoublonException | RegleMetierException ex) {
+            model.addAttribute("erreur", ex.getMessage());
+            return detail();
+        }
         return retour(model, flash, "Réunion annulée.");
     }
 
     @PostMapping("/stages/{stageId}/reunions/{rid}/compte-rendu")
     String bilan(@PathVariable long stageId, @PathVariable long rid, @RequestParam String compteRendu,
                  Model model, RedirectAttributes flash) {
+        model.addAttribute("reunionSaisie", rid);
+        model.addAttribute("bilanSaisi", compteRendu);
         if (compteRendu.isBlank() || compteRendu.length() > 3000) {
             model.addAttribute("erreur", "Le compte rendu doit contenir entre 1 et 3 000 caractères.");
             return "enseignant/stage";
         }
-        annuaire.suivi(stageId).cloturer(rid, compteRendu);
+        try {
+            annuaire.suivi(stageId).cloturer(rid, compteRendu);
+        } catch (DoublonException | RegleMetierException ex) {
+            model.addAttribute("erreur", ex.getMessage());
+            return detail();
+        }
         return retour(model, flash, "Compte rendu enregistré.");
     }
 
@@ -129,8 +154,12 @@ public class EspaceEnseignantController {
     @PostMapping("/stages/{stageId}/observations/new")
     String ajouter(@PathVariable long stageId, @Valid @ModelAttribute ObservationForm observationForm,
                    BindingResult erreurs, Model model, RedirectAttributes flash) {
-        if (!erreurs.hasErrors() && !annuaire.suivi(stageId).ajouter(observationForm))
-            erreurs.rejectValue("reunionId", "inconnue", "Réunion introuvable pour ce stage.");
+        try {
+            if (!erreurs.hasErrors() && !annuaire.suivi(stageId).ajouter(observationForm))
+                erreurs.rejectValue("reunionId", "inconnue", "Réunion introuvable pour ce stage.");
+        } catch (DoublonException | RegleMetierException ex) {
+            erreurs.reject("metier", ex.getMessage());
+        }
         if (erreurs.hasErrors()) return "enseignant/observation-form";
         return retour(model, flash, "Message ajouté.");
     }

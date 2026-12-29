@@ -155,13 +155,29 @@ class TestServicesSsr {
     }
 
     @Test
+    void doublonEntrepriseConserveLesChamps() throws Exception {
+        when(entreprises.create(any())).thenThrow(new DoublonException("Adresse déjà utilisée"));
+        mvc.perform(post("/admin/entreprises/new").with(user("admin").roles("ADMIN")).with(csrf())
+                .param("nom", "Exemple").param("secteur", "Informatique")
+                .param("adresse", "1 rue des Lilas").param("ville", "Sfax")
+                .param("email", "contact@example.org").param("telephone", "12345678"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("admin/entreprises/form"))
+            .andExpect(content().string(containsString("Adresse déjà utilisée")))
+            .andExpect(content().string(containsString("value=\"contact@example.org\"")));
+        verify(entreprises).create(any());
+    }
+
+    @Test
     void refusDuServiceSansNouvelleTentative() throws Exception {
         var auth = user("admin").roles("ADMIN");
         long avant = em.createQuery("select count(s) from Stage s", Long.class).getSingleResult();
         when(stages.create(any(),eq(3L),eq(4L))).thenThrow(new RegleMetierException("Étudiant indisponible"));
         mvc.perform(post("/admin/stages/new").with(auth).with(csrf()).param("etudiantId","3")
             .param("entrepriseId","4").param("sujet","Sujet").param("dateDebut","2027-01-01")
-            .param("dateFin","2027-04-01")).andExpect(status().isConflict())
+            .param("dateFin","2027-04-01")).andExpect(status().isOk())
+            .andExpect(view().name("admin/stages/form"))
+            .andExpect(content().string(containsString("value=\"Sujet\"")))
             .andExpect(content().string(containsString("Étudiant indisponible")));
         assertEquals(avant,em.createQuery("select count(s) from Stage s", Long.class).getSingleResult());
         when(stages.findById(99L)).thenThrow(new RessourceIntrouvableException("Absent"));

@@ -2,6 +2,8 @@ package tn.iit.stages.web;
 
 import java.text.Normalizer;
 import java.util.*;
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
 import jakarta.validation.Valid;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
@@ -61,7 +63,11 @@ public class EtudiantsController {
                 || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
             erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
         }
-        if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, motDePasse);
+        try {
+            if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, motDePasse);
+        } catch (DoublonException | RegleMetierException ex) {
+            erreurs.reject("metier", ex.getMessage());
+        }
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/etudiants/form";
@@ -84,7 +90,13 @@ public class EtudiantsController {
             model.addAttribute("erreur", "Choisissez un encadrant de la liste.");
             return affectation(id, model);
         }
-        annuaire.affecter(id, enseignantId);
+        try {
+            annuaire.affecter(id, enseignantId);
+        } catch (DoublonException | RegleMetierException ex) {
+            model.addAttribute("erreur", ex.getMessage());
+            model.addAttribute("selection", enseignantId);
+            return affectation(id, model);
+        }
         flash.addFlashAttribute("succes", "Encadrant affecté.");
         return LISTE;
     }
@@ -98,8 +110,13 @@ public class EtudiantsController {
 
     @PostMapping("/{id}/delete")
     String supprimer(@PathVariable long id, RedirectAttributes flash) {
-        if (!annuaire.supprimer(id)) {
-            flash.addFlashAttribute("erreur", "Cet étudiant a un stage et ne peut pas être supprimé.");
+        try {
+            if (!annuaire.supprimer(id)) {
+                flash.addFlashAttribute("erreur", "Cet étudiant a un stage et ne peut pas être supprimé.");
+                return LISTE;
+            }
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
             return LISTE;
         }
         flash.addFlashAttribute("succes", "Étudiant supprimé.");

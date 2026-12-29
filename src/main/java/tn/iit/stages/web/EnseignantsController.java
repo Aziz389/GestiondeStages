@@ -2,6 +2,8 @@ package tn.iit.stages.web;
 
 import java.util.Locale;
 import java.text.Normalizer;
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
 import jakarta.validation.Valid;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
@@ -60,7 +62,11 @@ public class EnseignantsController {
                 || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
             erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
         }
-        if (!erreurs.hasErrors()) annuaire.sauverEnseignant(id, enseignantForm, motDePasse);
+        try {
+            if (!erreurs.hasErrors()) annuaire.sauverEnseignant(id, enseignantForm, motDePasse);
+        } catch (DoublonException | RegleMetierException ex) {
+            erreurs.reject("metier", ex.getMessage());
+        }
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/enseignants/form";
@@ -78,8 +84,13 @@ public class EnseignantsController {
 
     @PostMapping("/{id}/delete")
     String supprimer(@PathVariable long id, RedirectAttributes flash) {
-        if (!annuaire.supprimerEnseignant(id)) {
-            flash.addFlashAttribute("erreur", "Réaffectez les étudiants avant de supprimer cet enseignant.");
+        try {
+            if (!annuaire.supprimerEnseignant(id)) {
+                flash.addFlashAttribute("erreur", "Réaffectez les étudiants avant de supprimer cet enseignant.");
+                return LISTE;
+            }
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
             return LISTE;
         }
         flash.addFlashAttribute("succes", "Enseignant supprimé.");

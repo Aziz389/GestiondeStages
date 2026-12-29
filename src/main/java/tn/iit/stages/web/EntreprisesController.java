@@ -2,6 +2,8 @@ package tn.iit.stages.web;
 
 import java.util.Locale;
 import java.text.Normalizer;
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
 import jakarta.validation.Valid;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
@@ -55,7 +57,11 @@ public class EntreprisesController {
     @PostMapping({"/new", "/{id}/edit"})
     String enregistrer(@PathVariable(required = false) Long id, @Valid @ModelAttribute EntrepriseForm entrepriseForm,
                        BindingResult erreurs, Model model, RedirectAttributes flash) {
-        if (!erreurs.hasErrors()) annuaire.sauverEntreprise(id, entrepriseForm);
+        try {
+            if (!erreurs.hasErrors()) annuaire.sauverEntreprise(id, entrepriseForm);
+        } catch (DoublonException | RegleMetierException ex) {
+            erreurs.reject("metier", ex.getMessage());
+        }
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/entreprises/form";
@@ -73,8 +79,13 @@ public class EntreprisesController {
 
     @PostMapping("/{id}/delete")
     String supprimer(@PathVariable long id, RedirectAttributes flash) {
-        if (!annuaire.supprimerEntreprise(id)) {
-            flash.addFlashAttribute("erreur", "Cette entreprise possède des stages et ne peut pas être supprimée.");
+        try {
+            if (!annuaire.supprimerEntreprise(id)) {
+                flash.addFlashAttribute("erreur", "Cette entreprise possède des stages et ne peut pas être supprimée.");
+                return LISTE;
+            }
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
             return LISTE;
         }
         flash.addFlashAttribute("succes", "Entreprise supprimée.");

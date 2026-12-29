@@ -8,6 +8,7 @@
         <h1>Ajouter un message</h1>
         <form method="post" class="mt-4" th:object="${observationForm}"
               th:action="@{/enseignant/stages/{id}/observations/new(id=${stage.id})}">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
             <label class="form-label" for="type">Type de message</label>
             <select class="form-select" th:field="*{type}" required th:errorclass="is-invalid">
                 <option value="OBSERVATION">Observation</option>
