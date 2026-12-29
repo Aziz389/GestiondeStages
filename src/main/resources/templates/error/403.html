@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Accès refusé', ~{::section})}">
+<body>
+<section class="problem text-center">
+    <p class="eyebrow">Erreur 403</p>
+    <h1>Accès refusé</h1>
+    <p>Votre compte ne permet pas de consulter cette page.</p>
+    <a class="btn action mt-2" th:href="@{/login}">Retour à la connexion</a>
+</section>
+</body>
+</html>

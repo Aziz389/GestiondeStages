@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Encadrement', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <a th:href="@{/admin/etudiants}">← Liste des étudiants</a>
+        <span class="demo" th:if="${maquette}">Maquette · Modifications limitées à cette session</span>
+    </div>
+    <article class="student-card">
+        <h1>Affecter un encadrant</h1>
+        <p class="my-3" th:text="|${etudiant.nomComplet()} · ${etudiant.infos.matricule}|"></p>
+        <form method="post" th:action="@{/admin/etudiants/{id}/affecter(id=${etudiant.id})}">
+            <label class="form-label" for="enseignantId">Enseignant</label>
+            <select class="form-select" id="enseignantId" name="enseignantId" required>
+                <option value="">Choisir un enseignant</option>
+                <option th:each="prof : ${enseignants}" th:value="${prof.id}"
+                        th:text="|${prof.infos.nomComplet()} · ${prof.infos.email}|"
+                        th:selected="${selection != null ? prof.id == selection : etudiant.prof != null and prof.id == etudiant.prof.id}"></option>
+            </select>
+            <p class="text-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
+            <button class="btn action mt-4 me-3">Confirmer l’affectation</button>
+            <a class="d-inline-block mt-4" th:href="@{/admin/etudiants}">Annuler</a>
+        </form>
+    </article>
+</section>
+</body>
+</html>

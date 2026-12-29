@@ -1,0 +1,182 @@
+@startuml classes-dto-mappers
+!pragma layout smetana
+title Gestion des stages : classes des DTO et des mappers (paquetages dto, mapper et api)
+left to right direction
+hide empty members
+hide circle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 90
+
+' dto : requêtes (front → API)
+class EtudiantRequest <<record>> #DCE9F7 {
+  nom, prenom, email, motDePasse
+  matricule, filiere, niveau
+}
+class EnseignantRequest <<record>> #DCE9F7 {
+  nom, prenom, email, motDePasse
+  grade, departement, specialite
+}
+class EntrepriseRequest <<record>> #DCE9F7 {
+  nom, secteur, adresse, ville
+  email, telephone
+}
+class StageRequest <<record>> #DCE9F7 {
+  sujet, description, dateDebut, dateFin
+  tuteurEntreprise, etudiantId, entrepriseId
+}
+class AvancementRequest <<record>> #DCE9F7 {
+  description, pourcentage, etapeId
+}
+class LivrableRequest <<record>> #DCE9F7 {
+  titre, lien, description, etapeId
+}
+class ReunionRequest <<record>> #DCE9F7 {
+  dateHeure, lieu, ordreDuJour
+}
+class ObservationRequest <<record>> #DCE9F7 {
+  type, contenu, reunionId
+}
+
+' mapper
+class UtilisateurMapper <<Component>> #E3F0D8 {
+  + toDto(Utilisateur)
+}
+class EtudiantMapper <<Component>> #E3F0D8 {
+  + toDto(Etudiant)
+  + toSuiviDto(Etudiant, Stage)
+  + toEntity(EtudiantRequest)
+}
+class EnseignantMapper <<Component>> #E3F0D8 {
+  + toDto(Enseignant)
+  + toEntity(EnseignantRequest)
+}
+class EntrepriseMapper <<Component>> #E3F0D8 {
+  + toDto(Entreprise)
+  + toEntity(EntrepriseRequest)
+}
+class StageMapper <<Component>> #E3F0D8 {
+  + toDto(Stage)
+  + toDetailDto(Stage)
+  + toDto(EtapeStage)
+  + toEntity(StageRequest)
+}
+class SuiviMapper <<Component>> #E3F0D8 {
+  + toDto(Avancement | Livrable | Reunion | Observation)
+  + toEntity(...Request)
+}
+class StatistiquesMapper <<Component>> #E3F0D8 {
+  + toDto(Statistiques)
+}
+
+' api
+class GestionErreursApi <<RestControllerAdvice>> #FBE7C6 {
+  + validation(...)
+  + requeteIllisible(...)
+  + parametreInvalide(...)
+  + parametreManquant(...)
+  + introuvable(...)
+  + regleMetier(...)
+  + doublon(...)
+  + accesRefuse(...)
+}
+
+' dto : réponses (API → front)
+class UtilisateurDTO <<record>> #DCE9F7 {
+  id, nom, prenom, email, role
+}
+class EtudiantDTO <<record>> #DCE9F7 {
+  id, nom, prenom, email, actif
+  matricule, filiere, niveau
+  encadrantId, encadrantNom
+}
+class EtudiantSuiviDTO <<record>> #DCE9F7 {
+  id, nom, prenom, email
+  matricule, filiere, niveau
+}
+class EnseignantDTO <<record>> #DCE9F7 {
+  id, nom, prenom, email, actif
+  grade, departement, specialite
+}
+class EntrepriseDTO <<record>> #DCE9F7 {
+  id, nom, secteur, adresse
+  ville, email, telephone
+}
+class StageDTO <<record>> #DCE9F7 {
+  id, sujet, dateDebut, dateFin, statut
+  etudiantId, etudiantNom
+  entrepriseId, entrepriseNom, encadrantNom
+}
+class StageDetailDTO <<record>> #DCE9F7 {
+  champs de StageDTO
+  description, tuteurEntreprise
+}
+class EtapeDTO <<record>> #DCE9F7 {
+  id, titre, ordre, dateLimite, statut
+  dateValidation, commentaireValidation
+}
+class AvancementDTO <<record>> #DCE9F7 {
+  id, date, description, pourcentage
+  etapeId, etapeTitre
+}
+class LivrableDTO <<record>> #DCE9F7 {
+  id, titre, lien, description
+  dateDepot, etapeId, etapeTitre
+}
+class ReunionDTO <<record>> #DCE9F7 {
+  id, dateHeure, lieu, ordreDuJour
+  compteRendu, statut
+}
+class ObservationDTO <<record>> #DCE9F7 {
+  id, date, type, contenu
+  auteurNom, reunionId, reunionDate
+}
+class StatistiquesDTO <<record>> #DCE9F7 {
+  nbStages, stagesParStatut
+  stagesParEntreprise
+  nbEtudiantsNonAffectes
+  tauxEtapesValidees
+}
+class ErreurDTO <<record>> #DCE9F7 {
+  timestamp, status, erreur
+  message, champs
+}
+
+' Requêtes lues par les mappers
+EtudiantRequest <.. EtudiantMapper
+EnseignantRequest <.. EnseignantMapper
+EntrepriseRequest <.. EntrepriseMapper
+StageRequest <.. StageMapper
+AvancementRequest <.. SuiviMapper
+LivrableRequest <.. SuiviMapper
+ReunionRequest <.. SuiviMapper
+ObservationRequest <.. SuiviMapper
+
+' Réponses créées par les mappers
+UtilisateurMapper ..> UtilisateurDTO
+EtudiantMapper ..> EtudiantDTO
+EtudiantMapper ..> EtudiantSuiviDTO
+EnseignantMapper ..> EnseignantDTO
+EntrepriseMapper ..> EntrepriseDTO
+StageMapper ..> StageDTO
+StageMapper ..> StageDetailDTO
+StageMapper ..> EtapeDTO
+SuiviMapper ..> AvancementDTO
+SuiviMapper ..> LivrableDTO
+SuiviMapper ..> ReunionDTO
+SuiviMapper ..> ObservationDTO
+StatistiquesMapper ..> StatistiquesDTO
+GestionErreursApi ..> ErreurDTO
+
+' Liens entre classes
+EtudiantMapper -[norank]-> StageMapper
+EtudiantSuiviDTO -[norank]-> "0..1" StageDTO : stage
+StageDetailDTO -[norank]-> "*" EtapeDTO : etapes
+legend bottom
+  |= Couleur |= Paquetage |
+  |<#DCE9F7>    | dto (requêtes à gauche, réponses à droite) |
+  |<#E3F0D8>    | mapper |
+  |<#FBE7C6>    | api |
+endlegend
+@enduml

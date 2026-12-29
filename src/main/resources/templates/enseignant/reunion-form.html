@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Réunion', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <a th:href="@{/enseignant/stages/{id}(id=${stage.id})}">← Retour au dossier</a>
+    <article class="student-card">
+        <p class="eyebrow" th:text="|${stage.etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
+        <h1 th:text="${rid == null ? 'Planifier une réunion' : 'Modifier la réunion'}"></h1>
+        <form method="post" class="mt-4" th:object="${reunionForm}"
+              th:action="${rid == null} ? @{/enseignant/stages/{id}/reunions/new(id=${stage.id})} : @{/enseignant/stages/{id}/reunions/{r}/edit(id=${stage.id},r=${rid})}">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
+            <label for="dateHeure" class="form-label">Date et heure</label>
+            <input class="form-control" type="datetime-local" th:field="*{dateHeure}" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{dateHeure}"></div>
+            <label for="lieu" class="form-label mt-3">Lieu ou lien de visioconférence</label>
+            <input class="form-control" th:field="*{lieu}" th:errorclass="is-invalid" required maxlength="180">
+            <div class="invalid-feedback" th:errors="*{lieu}"></div>
+            <label for="ordreDuJour" class="form-label mt-3">Ordre du jour</label>
+            <textarea class="form-control" th:field="*{ordreDuJour}" th:errorclass="is-invalid" rows="4" maxlength="1000" required></textarea>
+            <div class="invalid-feedback" th:errors="*{ordreDuJour}"></div>
+            <button class="btn action mt-4">Enregistrer la réunion</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>

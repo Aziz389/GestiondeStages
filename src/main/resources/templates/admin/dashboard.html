@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Tableau de bord', ~{::section})}">
+<body>
+<section class="dashboard">
+    <div class="dash-heading">
+        <div>
+            <p class="eyebrow">Administration pédagogique</p>
+            <h1>Tableau de bord</h1>
+        </div>
+        <span class="demo" th:if="${maquette}">Maquette · Données fictives</span>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn action text-white" th:href="@{/admin/etudiants}">Gérer les étudiants →</a>
+            <a class="btn action text-white" th:href="@{/admin/enseignants}">Gérer les enseignants →</a>
+            <a class="btn action text-white" th:href="@{/admin/entreprises}">Gérer les entreprises →</a>
+            <a class="btn action text-white" th:href="@{/admin/stages}">Gérer les stages →</a>
+        </div>
+    </div>
+
+    <div class="metrics">
+        <a class="metric total" th:href="@{/admin} + '#stages'">Total des stages
+            <strong th:text="${nbStages}"></strong><span>Voir tous les stages →</span></a>
+        <a class="metric" th:href="@{/admin(statut='EN_COURS')} + '#stages'">Stages en cours
+            <strong th:text="${stagesParStatut['EN_COURS']}"></strong><span>Voir les stages actifs →</span></a>
+        <a class="metric pending" th:href="@{/admin/etudiants(sansEncadrant=true)}">Étudiants sans encadrant
+            <strong th:text="${nbEtudiantsNonAffectes}"></strong><span>Voir les étudiants concernés →</span></a>
+    </div>
+
+    <div class="charts">
+        <article>
+            <h2>Stages par statut</h2>
+            <div class="segments" aria-hidden="true">
+                <span th:each="item : ${stagesParStatut}" th:class="${item.key}"
+                      th:style="|flex-grow: ${item.value}|"></span>
+            </div>
+            <a class="stat-row" th:each="item : ${stagesParStatut}" th:href="@{/admin(statut=${item.key})} + '#stages'">
+                <i th:class="${item.key}"></i>
+                <span th:text="${libelles[item.key]}"></span>
+                <b th:text="${item.value}"></b>
+            </a>
+        </article>
+        <article>
+            <h2>Stages par entreprise</h2>
+            <a class="company" th:each="item : ${stagesParEntreprise}" th:href="@{/admin(entreprise=${item.key})} + '#stages'">
+                <span th:text="${item.key}"></span><b th:text="${item.value}"></b>
+                <progress aria-hidden="true" th:max="${nbStages}" th:value="${item.value}"></progress>
+            </a>
+            <p th:if="${stagesParEntreprise.isEmpty()}">Aucun stage enregistré.</p>
+        </article>
+    </div>
+
+    <article id="stages">
+        <h2>Liste des stages <small th:text="${stages.size()}"></small></h2>
+        <form method="get" th:action="@{/admin} + '#stages'" class="filters">
+            <label>Statut
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option th:each="item : ${stagesParStatut}" th:value="${item.key}"
+                            th:selected="${statut == item.key}" th:text="${libelles[item.key]}"></option>
+                </select>
+            </label>
+            <label>Entreprise
+                <select name="entreprise" class="form-select">
+                    <option value="">Toutes les entreprises</option>
+                    <option th:each="nom : ${stagesParEntreprise.keySet()}" th:value="${nom}"
+                            th:selected="${entreprise == nom}" th:text="${nom}"></option>
+                </select>
+            </label>
+            <label class="py-2"><input type="checkbox" name="sansEncadrant" value="true" th:checked="${sansEncadrant}"> Sans encadrant</label>
+            <button class="btn action py-2">Filtrer</button>
+            <a class="py-2" th:href="@{/admin} + '#stages'">Réinitialiser</a>
+        </form>
+        <div class="table-responsive" th:unless="${stages.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Encadrant</th><th>Statut</th></tr></thead>
+                <tbody><tr th:each="stage : ${stages}">
+                    <th scope="row" th:text="${stage.etudiant}"></th>
+                    <td th:text="${stage.sujet}"></td>
+                    <td th:text="${stage.entreprise}"></td>
+                    <td th:text="${stage.encadrant ?: 'À affecter'}"></td>
+                    <td><span class="stage-status"><i th:class="${stage.statut}"></i>
+                        <span th:text="${libelles[stage.statut]}"></span></span></td>
+                </tr></tbody>
+            </table>
+        </div>
+        <p class="my-4 text-center" th:if="${stages.isEmpty()}">Aucun stage ne correspond à ces filtres.</p>
+    </article>
+</section>
+</body>
+</html>

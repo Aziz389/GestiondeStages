@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Déclarer un avancement', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <a th:href="@{/etudiant}">← Mon stage</a>
+    <article class="student-card">
+        <p class="eyebrow" th:text="|${etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
+        <h1>Déclarer un avancement</h1>
+        <form class="mt-4" method="post" th:object="${avancementForm}" th:action="@{/etudiant/avancements/new}">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
+            <label class="form-label" for="pourcentage">Avancement global du stage (%)</label>
+            <input class="form-control" type="number" th:field="*{pourcentage}" th:min="${suivi.pourcentage}" max="100" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{pourcentage}"></div>
+            <p class="form-text" th:text="|Dernière valeur déclarée · ${suivi.pourcentage} %|"></p>
+            <label class="form-label mt-2" for="etapeId">Étape associée (facultatif)</label>
+            <select class="form-select" th:field="*{etapeId}" th:errorclass="is-invalid">
+                <option value="">Stage dans son ensemble</option>
+                <option th:each="e,i : ${suivi.etapes}" th:value="${i.count}" th:text="${e.titre}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{etapeId}"></div>
+            <label class="form-label mt-3" for="description">Travail réalisé</label>
+            <textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="4" maxlength="2000" required></textarea>
+            <div class="invalid-feedback" th:errors="*{description}"></div>
+            <button class="btn action mt-4">Enregistrer l’avancement</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>

@@ -1,0 +1,80 @@
+@startuml sequence-csr-avancement
+title Gestion des stages : séquence CSR « l'étudiant déclare un avancement »
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+hide footbox
+autonumber
+
+actor "Étudiant" as E
+box "Navigateur (React)" #EEF4FA
+  participant "FormulaireAvancement" as F
+  participant "api (reelle.js, client.js)" as A
+end box
+box "Spring Boot" #F3F7EE
+  participant "EspaceEtudiant\nRestController" as C
+  participant "Acces" as X
+  participant "SuiviMapper" as M
+  participant "SuiviEtudiantService" as S
+  participant "StageRepository" as SR
+  participant "AvancementRepository" as R
+  participant "GestionErreursApi" as G
+end box
+database "MySQL" as DB
+
+E -> F : remplit et envoie le formulaire
+activate F
+F -> F : preventDefault()\n(la page n'est pas rechargée)
+F -> A : declarerAvancement(valeurs)
+activate A
+A -> C : fetch POST /api/etudiant/avancements\nAvancementRequest (JSON)
+activate C
+C -> C : Bean Validation (@Valid)
+
+alt données invalides (champ vide, pourcentage hors de 0–100)
+  C -> G : MethodArgumentNotValidException
+  activate G
+  G --> A : 400 ErreurDTO (VALIDATION, champs)
+  deactivate G
+  A --> F : lève ErreurApi
+  F --> E : message sous le champ concerné
+else données valides
+  C -> X : monId()
+  X --> C : etudiantId (lu dans la session)
+  C -> M : toEntity(requete)
+  M --> C : Avancement
+  C -> S : declarerAvancement(etudiantId, avancement, etapeId)
+  activate S
+  S -> SR : findByEtudiantId(etudiantId)
+  activate SR
+  SR -> DB : SELECT
+  DB --> SR
+  SR --> S : Stage (et ses avancements)
+  deactivate SR
+  S -> S : vérifie que le stage est en cours\net compare avec le dernier pourcentage
+  alt stage pas en cours, ou pourcentage en baisse (règle métier 7)
+    S -> G : RegleMetierException
+    activate G
+    G --> A : 409 ErreurDTO (REGLE_METIER)
+    deactivate G
+    A --> F : lève ErreurApi
+    F --> E : message au-dessus du formulaire
+  else pourcentage accepté
+    S -> R : save(avancement)
+    activate R
+    R -> DB : INSERT
+    DB --> R
+    R --> S : Avancement (avec son id)
+    deactivate R
+    S --> C : Avancement
+    deactivate S
+    C -> M : toDto(avancement)
+    M --> C : AvancementDTO
+    C --> A : 201 AvancementDTO (JSON)
+    deactivate C
+    A --> F : AvancementDTO
+    deactivate A
+    F --> E : le formulaire se ferme, la barre et\nl'historique sont mis à jour sans recharger
+    deactivate F
+  end
+end
+@enduml

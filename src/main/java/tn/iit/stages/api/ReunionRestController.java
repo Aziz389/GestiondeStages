@@ -1,0 +1,65 @@
+package tn.iit.stages.api;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+import tn.iit.stages.dto.CompteRenduRequest;
+import tn.iit.stages.dto.ReunionDTO;
+import tn.iit.stages.dto.ReunionRequest;
+import tn.iit.stages.mapper.SuiviMapper;
+import tn.iit.stages.service.ReunionService;
+
+/** Réunions de suivi d'un stage. */
+@Tag(name = "Réunions")
+@RestController
+@RequestMapping("/api")
+@RequiredArgsConstructor
+public class ReunionRestController {
+
+    private final ReunionService reunionService;
+    private final SuiviMapper suiviMapper;
+    private final Acces acces;
+
+    @GetMapping("/stages/{stageId}/reunions")
+    public List<ReunionDTO> lister(@PathVariable Long stageId) {
+        return reunionService.findByStage(acces.stageLisible(stageId).getId()).stream().map(suiviMapper::toDto).toList();
+    }
+
+    @PostMapping("/stages/{stageId}/reunions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReunionDTO planifier(@PathVariable Long stageId,
+            @Valid @RequestBody ReunionRequest requete) {
+        return suiviMapper.toDto(reunionService.planifier(stageId, acces.monId(), suiviMapper.toEntity(requete)));
+    }
+
+    @PutMapping("/reunions/{id}")
+    public ReunionDTO modifier(@PathVariable Long id,
+            @Valid @RequestBody ReunionRequest requete) {
+        return suiviMapper.toDto(reunionService.update(id, acces.monId(), suiviMapper.toEntity(requete)));
+    }
+
+    @PatchMapping("/reunions/{id}/effectuee")
+    public ReunionDTO marquerEffectuee(@PathVariable Long id,
+            @Valid @RequestBody CompteRenduRequest requete) {
+        return suiviMapper.toDto(reunionService.marquerEffectuee(id, acces.monId(), requete.compteRendu()));
+    }
+
+    @PatchMapping("/reunions/{id}/annuler")
+    public ReunionDTO annuler(@PathVariable Long id) {
+        return suiviMapper.toDto(reunionService.annuler(id, acces.monId()));
+    }
+}

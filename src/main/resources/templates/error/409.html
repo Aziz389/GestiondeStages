@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Action impossible', ~{::section})}">
+<body>
+<section class="problem text-center">
+    <p class="eyebrow">Erreur 409</p>
+    <h1>Action impossible</h1>
+    <p role="alert" th:text="${motif}"></p>
+    <p>Revenez à la page précédente pour corriger la saisie ou choisissez votre espace dans le menu.</p>
+</section>
+</body>
+</html>
