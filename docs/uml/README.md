@@ -16,8 +16,8 @@ Si le code change le modèle (une entité, une relation, un paquetage), celui qu
 
 | Diagramme | Qui | Quand |
 | --- | --- | --- |
-| Classes des contrôleurs MVC | Eya | après #9–#11 |
-| Séquence SSR (« l'admin affecte un encadrant ») | Eya | après #9 |
+| Classes des contrôleurs MVC ([source](07-classes-controleurs-mvc.puml) · [PNG](07-classes-controleurs-mvc.png)) | Eya | fait |
+| Séquence SSR — l'admin affecte un encadrant ([source](08-sequence-ssr-affectation.puml) · [PNG](08-sequence-ssr-affectation.png)) | Eya | fait |
 | Classes des contrôleurs REST et des DTO | Mariem | après #13 |
 | Séquence CSR (« l'étudiant déclare un avancement ») | Mariem | après #13–#14 |
 | Classes de la couche persistance : repositories et entités (`04-classes-persistance`) | Zayneb | fait |
