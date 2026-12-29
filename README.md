@@ -19,6 +19,23 @@ docker compose up -d mysql      # MySQL 8.4 sur localhost:3307 (base gestion_sta
 
 Ou lancer `GestionStagesApplication` depuis l'IDE (profil `dev` par défaut).
 
+## Lancer toute l'application dans Docker
+
+```bash
+git clone https://github.com/Aziz389/GestiondeStages.git
+cd GestiondeStages
+docker compose up --build       # premier lancement : quelques minutes de téléchargement
+```
+
+| Adresse | Contenu |
+| --- | --- |
+| http://localhost:8080 | Interface SSR (Thymeleaf) |
+| http://localhost:8081 | Interface CSR (React), qui appelle l'API |
+| http://localhost:8080/swagger-ui.html | Documentation de l'API REST |
+
+- Arrêter : `docker compose down`. Repartir d'une base neuve avec les données de démonstration : `docker compose down -v` (**efface la base**).
+- « port is already allocated » : un autre programme utilise 8080, 8081 ou 3307. L'arrêter, puis relancer.
+
 ## Comptes de démonstration
 
 Créés au démarrage quand la base ne contient aucun utilisateur (`config/DataInitializer`). Données fictives.
@@ -34,9 +51,10 @@ Créés au démarrage quand la base ne contient aucun utilisateur (`config/DataI
 ```bash
 ./mvnw test                     # tests sur H2 en mémoire, sans Docker
 docker compose up --build       # l'app complète doit démarrer dans Docker
+cd frontend && npm test         # seulement si le front a changé
 ```
 
-GitHub refait ces deux vérifications sur chaque Pull Request (`.github/workflows/ci.yml`). On ne fusionne que si « Tests » et « Docker » sont verts. En cas d'échec, l'onglet *Checks* de la PR montre l'erreur.
+GitHub refait ces vérifications sur chaque Pull Request (`.github/workflows/ci.yml`). On ne fusionne que si « Tests », « Front » et « Docker » sont verts. En cas d'échec, l'onglet *Checks* de la PR montre l'erreur.
 
 ## Structure
 

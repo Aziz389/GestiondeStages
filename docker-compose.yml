@@ -1,5 +1,5 @@
 # Développement : docker compose up -d mysql        (base seule, app lancée depuis l'IDE)
-# Intégration   : docker compose up --build         (base + app)
+# Intégration   : docker compose up --build         (base + app + front)
 # Les identifiants ci-dessous sont des valeurs de démo, jamais de vrais mots de passe.
 services:
   mysql:
@@ -16,7 +16,9 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ustages", "-pstages"]
+      # 127.0.0.1 et non localhost : pendant sa première initialisation, MySQL répond déjà
+      # en local (socket) mais refuse encore le réseau, et l'app démarrerait trop tôt.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ustages", "-pstages"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -37,7 +39,16 @@ services:
       mysql:
         condition: service_healthy
 
-  # Phase 2 (Mariem + Aziz) : service "frontend" pour l'interface CSR
+  # Interface CSR : nginx sert le front et transmet /api au service "app" (frontend/nginx.conf)
+  frontend:
+    build: ./frontend
+    container_name: stages-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      app:
+        condition: service_started
+        restart: true   # si app est recréée, son adresse change : nginx doit redémarrer
 
 volumes:
   mysql-data:

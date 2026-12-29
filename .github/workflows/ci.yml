@@ -37,26 +37,49 @@ jobs:
           path: target/surefire-reports
           retention-days: 7
 
+  front:
+    name: Front
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lancer les tests du front
+        run: npm test
+      - name: Construire le front
+        run: npm run build
+
   docker:
     name: Docker
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Construire l'image et démarrer l'application avec MySQL
+      - name: Construire les images et démarrer MySQL, l'application et le front
         run: docker compose up -d --build
       - name: Vérifier que l'application répond
         run: |
-          for essai in $(seq 1 60); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/ || true)
-            if [ "$code" -ge 200 ] && [ "$code" -lt 500 ]; then
-              echo "L'application répond (HTTP $code)"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "L'application n'a pas démarré en 2 minutes"
-          exit 1
+          attendre() {
+            for essai in $(seq 1 60); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$2" || true)
+              if [ "$code" = "$3" ]; then echo "$1 : OK (HTTP $code)"; return 0; fi
+              sleep 2
+            done
+            echo "$1 : HTTP $code au lieu de $3 après 2 minutes"
+            return 1
+          }
+          attendre "Page de connexion (SSR)" http://localhost:8080/login 200
+          attendre "Front (CSR)" http://localhost:8081/ 200
+          # 401 et non 502 : la demande a traversé nginx et l'API a répondu « pas connecté »
+          attendre "API à travers le front" http://localhost:8081/api/auth/me 401
       - name: Afficher les logs en cas d'échec
         if: failure()
         run: docker compose logs
