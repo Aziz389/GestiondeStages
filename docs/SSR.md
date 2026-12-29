@@ -4,7 +4,7 @@
 
 Avec Java 21 et Docker Desktop, lancer `docker compose up -d mysql`, puis `./mvnw spring-boot:run` ou `.\mvnw.cmd spring-boot:run` sous Windows. Ouvrir [la connexion](http://localhost:8080/login). Le profil dev utilise MySQL sur le port 3307. Sur une base neuve, prévoir un compte administrateur actif avec un mot de passe haché par le PasswordEncoder du projet. Aucun compte partagé n’est créé par les vues.
 
-Le formulaire de connexion envoie `username` (adresse électronique) et `password` à Spring Security. Le rôle détermine la redirection. La déconnexion utilise POST /logout. Les formulaires POST incluent le jeton CSRF. L’identité provient de UtilisateurCourantService. Les paramètres de compte ne permettent pas de changer d’utilisateur.
+Le formulaire de connexion envoie `username` (adresse électronique, ou identifiant : la partie avant le `@`) et `password` à Spring Security. Le rôle détermine la redirection. La déconnexion utilise POST /logout. Les formulaires POST incluent le jeton CSRF. L’identité provient de UtilisateurCourantService. Les paramètres de compte ne permettent pas de changer d’utilisateur.
 
 ## Routes principales
 

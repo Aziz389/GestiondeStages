@@ -104,6 +104,28 @@ class SecurityConfigTest {
                 .andExpect(unauthenticated());
     }
 
+    @ParameterizedTest
+    @CsvSource({"prof", "PROF", "prof@securite.tn"})
+    void onSeConnecteAvecLIdentifiantOuLEmail(String saisie) throws Exception {
+        mvc.perform(formLogin().user(saisie).password(MOT_DE_PASSE))
+                .andExpect(redirectedUrl("/enseignant"))
+                .andExpect(authenticated().withUsername("prof@securite.tn"));
+    }
+
+    @Test
+    void unIdentifiantPartageDemandeLEmailComplet() throws Exception {
+        enregistrer(new Enseignant(), "prof@ailleurs.tn", Role.ENSEIGNANT, true);
+
+        mvc.perform(formLogin().user("prof").password(MOT_DE_PASSE)).andExpect(unauthenticated());
+        mvc.perform(formLogin().user("prof@ailleurs.tn").password(MOT_DE_PASSE)).andExpect(authenticated());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"pro", "pr%", "pro_", "inactif"})
+    void unIdentifiantIncompletOuInactifEstRefuse(String saisie) throws Exception {
+        mvc.perform(formLogin().user(saisie).password(MOT_DE_PASSE)).andExpect(unauthenticated());
+    }
+
     @Test
     void leFormulaireExigeLeJetonCsrf() throws Exception {
         mvc.perform(post("/login").param("username", "admin@securite.tn").param("password", MOT_DE_PASSE))

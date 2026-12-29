@@ -40,11 +40,15 @@ docker compose up --build       # premier lancement : quelques minutes de télé
 
 Créés au démarrage quand la base ne contient aucun utilisateur (`config/DataInitializer`). Données fictives.
 
-| Rôle | Email | Mot de passe |
+| Rôle | Identifiant | Mot de passe |
 | --- | --- | --- |
-| Admin | `admin@stages.test` | `Admin@123` |
-| Enseignant | `karim@stages.test` (aussi `leila`, `mehdi`) | `Prof@123` |
-| Étudiant | `ali@stages.test` (aussi `sami`, `mona`, `yasmine`, `omar`, `nour`) | `Etud@123` |
+| Admin | `admin` | `admin` |
+| Enseignant | `karim.ens`, `leila.ens`, `mehdi.ens` | `stages123` |
+| Étudiant | `ali.etud`, `sami.etud`, `mona.etud`, `yasmine.etud`, `omar.etud`, `nour.etud` | `stages123` |
+
+L'identifiant est la partie de l'email avant le `@`. Il marche pour tous les comptes, aussi ceux créés dans l'application, et l'email complet marche toujours. Si deux comptes ont le même identifiant (`sami@a.tn` et `sami@b.tn`), il faut l'email complet.
+
+Ces comptes ne sont créés que dans une base vide. Pour passer des anciens comptes aux nouveaux : `docker compose down -v` (**efface la base**), puis `docker compose up -d --build`.
 
 ## Avant chaque Pull Request
 

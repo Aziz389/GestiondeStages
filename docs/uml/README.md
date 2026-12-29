@@ -18,8 +18,8 @@ Si le code change le modèle (une entité, une relation, un paquetage), celui qu
 | --- | --- | --- |
 | Classes des contrôleurs MVC ([source](07-classes-controleurs-mvc.puml) · [PNG](07-classes-controleurs-mvc.png)) | Eya | fait |
 | Séquence SSR — l'admin affecte un encadrant ([source](08-sequence-ssr-affectation.puml) · [PNG](08-sequence-ssr-affectation.png)) | Eya | fait |
-| Classes des contrôleurs REST et des DTO | Mariem | après #13 |
-| Séquence CSR (« l'étudiant déclare un avancement ») | Mariem | après #13–#14 |
+| Classes des contrôleurs REST et des DTO (`classes-controleurs-rest`, `classes-dto-mappers`) | Mariem | fait |
+| Séquence CSR (« l'étudiant déclare un avancement ») (`sequence-csr-avancement`) | Mariem | fait |
 | Classes de la couche persistance : repositories et entités (`04-classes-persistance`) | Zayneb | fait |
 | Classes des services et des exceptions (`05-classes-services`) | Aziz | fait |
 | Déploiement (Docker) (`06-deploiement`) | Aziz | fait |
