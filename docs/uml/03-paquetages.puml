@@ -55,16 +55,21 @@ api ..> service
 api ..> mapper
 api ..> dto
 api ..> exception
+api ..> entity
 mapper ..> dto
 mapper ..> entity
+mapper ..> service
+dto ..> entity
 
 impl ..|> service : implémente
 service ..> entity
 service ..> exception
 impl ..> repository
+impl ..> entity
+impl ..> exception
 
-config ..> service
 config ..> repository
+config ..> entity
 
 repository ..> entity
 repository --> DB : JDBC / Hibernate
