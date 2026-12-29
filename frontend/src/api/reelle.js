@@ -7,6 +7,15 @@ export const AIDE_CONNEXION = null
 
 export const connecter = (identifiants) => appeler('POST', '/api/auth/login', identifiants)
 
+// Ferme la session sur le serveur. Un 401 veut dire qu'elle l'était déjà : le but est atteint.
+export async function deconnecter() {
+  try {
+    await appeler('POST', '/api/auth/logout')
+  } catch (erreur) {
+    if (erreur.status !== 401) throw erreur
+  }
+}
+
 // L'utilisateur connecté, ou null.
 export async function getMoi() {
   try {

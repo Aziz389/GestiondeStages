@@ -2,6 +2,7 @@ package tn.iit.stages.api;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -85,6 +86,29 @@ class AuthRestControllerTest {
         utilisateurs.saveAndFlush(compte);
         connecter(session, EMAIL, MOT_DE_PASSE).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erreur").value("NON_CONNECTE"));
+    }
+
+    @Test
+    void laDeconnexionFermeLaSession() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        connecter(session, EMAIL, MOT_DE_PASSE).andExpect(status().isOk());
+
+        mvc.perform(post("/api/auth/logout").session(session))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        assertTrue(session.isInvalid());
+
+        // Même session qu'avant : l'API ne la reconnaît plus.
+        mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erreur").value("NON_CONNECTE"));
+    }
+
+    @Test
+    void seDeconnecterSansEtreConnecteEstRefuse() throws Exception {
+        mvc.perform(post("/api/auth/logout"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.erreur").value("NON_CONNECTE"));
     }

@@ -13,6 +13,9 @@ export async function getMoi() {
   return null
 }
 
+// Rien à fermer : il n'y a pas de serveur.
+export async function deconnecter() {}
+
 export async function connecter({ email }) {
   const compte = COMPTES.find((c) => c.email === email.trim().toLowerCase())
   if (!compte) {
