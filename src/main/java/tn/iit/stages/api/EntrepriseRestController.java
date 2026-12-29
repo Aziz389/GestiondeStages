@@ -2,7 +2,6 @@ package tn.iit.stages.api;
 
 import java.util.List;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,7 +28,6 @@ import tn.iit.stages.service.EntrepriseService;
 
 /** Gestion des entreprises d'accueil par l'administrateur. */
 @Tag(name = "Entreprises")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

@@ -2,7 +2,6 @@ package tn.iit.stages.api;
 
 import java.util.List;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -26,7 +25,6 @@ import tn.iit.stages.service.ReunionService;
 
 /** Réunions de suivi d'un stage. */
 @Tag(name = "Réunions")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

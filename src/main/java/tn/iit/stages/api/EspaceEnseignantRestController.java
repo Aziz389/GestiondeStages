@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +20,6 @@ import tn.iit.stages.service.StageService;
 
 /** Ce que l'enseignant connecté voit en arrivant. */
 @Tag(name = "Espace enseignant")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

@@ -2,7 +2,6 @@ package tn.iit.stages.api;
 
 import java.util.Objects;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
@@ -20,7 +19,6 @@ import tn.iit.stages.service.UtilisateurCourantService;
  * SecurityConfig vérifie le rôle ; ici on vérifie que le stage est bien le sien.
  * Pour les modifications, ce sont les services qui vérifient, à partir de monId().
  */
-@Lazy // provisoire, voir package-info
 @Component
 @RequiredArgsConstructor
 class Acces {

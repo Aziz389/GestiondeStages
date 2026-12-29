@@ -2,7 +2,6 @@ package tn.iit.stages.api;
 
 import java.util.List;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +22,6 @@ import tn.iit.stages.service.ObservationService;
 
 /** Observations et recommandations de l'encadrant sur un stage. */
 @Tag(name = "Observations")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

@@ -2,7 +2,6 @@ package tn.iit.stages.api;
 
 import java.util.List;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +28,6 @@ import tn.iit.stages.service.SuiviEtudiantService;
 
 /** Le stage de l'étudiant connecté et ce qu'il y déclare. */
 @Tag(name = "Espace étudiant")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
