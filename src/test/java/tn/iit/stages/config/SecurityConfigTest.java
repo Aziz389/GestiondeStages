@@ -104,6 +104,16 @@ class SecurityConfigTest {
                 .andExpect(unauthenticated());
     }
 
+    @ParameterizedTest
+    @CsvSource({"essai.ens", "essai.ens@stages.test"})
+    void lIdentifiantSuffitPourUnCompteDeDemonstration(String saisie) throws Exception {
+        enregistrer(new Enseignant(), "essai.ens@stages.test", Role.ENSEIGNANT, true);
+
+        mvc.perform(formLogin().user(saisie).password(MOT_DE_PASSE))
+                .andExpect(redirectedUrl("/enseignant"))
+                .andExpect(authenticated().withUsername("essai.ens@stages.test"));
+    }
+
     @Test
     void leFormulaireExigeLeJetonCsrf() throws Exception {
         mvc.perform(post("/login").param("username", "admin@securite.tn").param("password", MOT_DE_PASSE))

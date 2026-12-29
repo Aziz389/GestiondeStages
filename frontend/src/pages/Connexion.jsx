@@ -37,12 +37,14 @@ export default function Connexion({ onConnexion }) {
         )}
 
         <div className="champ">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">Email ou identifiant</label>
           <input
             id="email"
             name="email"
-            type="email"
+            type="text"
             autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             value={valeurs.email}
             onChange={modifier}

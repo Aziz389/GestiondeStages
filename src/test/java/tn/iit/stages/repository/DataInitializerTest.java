@@ -114,6 +114,18 @@ class DataInitializerTest extends RepositoryTestBase {
         var admin = utilisateurs.findByEmail("admin@stages.test").orElseThrow();
 
         assertThat(admin.getMotDePasse()).startsWith("$2");
-        assertThat(new BCryptPasswordEncoder().matches("Admin@123", admin.getMotDePasse())).isTrue();
+        assertThat(new BCryptPasswordEncoder().matches("admin", admin.getMotDePasse())).isTrue();
+    }
+
+    /** Les identifiants annoncés dans le README. */
+    @Test
+    void donneDesIdentifiantsSimplesParRole() {
+        assertThat(enseignants.findAll()).extracting("email").containsExactlyInAnyOrder(
+                "karim.ens@stages.test", "leila.ens@stages.test", "mehdi.ens@stages.test");
+        assertThat(etudiants.findAll()).extracting("email").containsExactlyInAnyOrder(
+                "ali.etud@stages.test", "sami.etud@stages.test", "mona.etud@stages.test",
+                "yasmine.etud@stages.test", "omar.etud@stages.test", "nour.etud@stages.test");
+        var karim = utilisateurs.findByEmail("karim.ens@stages.test").orElseThrow();
+        assertThat(new BCryptPasswordEncoder().matches("stages123", karim.getMotDePasse())).isTrue();
     }
 }

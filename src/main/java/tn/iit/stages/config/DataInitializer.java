@@ -43,9 +43,10 @@ import tn.iit.stages.repository.UtilisateurRepository;
 public class DataInitializer implements CommandLineRunner {
 
     // Comptes fictifs, notés dans le README : jamais de vrais mots de passe.
-    private static final String MOT_DE_PASSE_ADMIN = "Admin@123";
-    private static final String MOT_DE_PASSE_ENSEIGNANT = "Prof@123";
-    private static final String MOT_DE_PASSE_ETUDIANT = "Etud@123";
+    // Volontairement très simples, pour la démonstration en local seulement.
+    private static final String MOT_DE_PASSE_ADMIN = "admin";
+    private static final String MOT_DE_PASSE_ENSEIGNANT = "stages123";
+    private static final String MOT_DE_PASSE_ETUDIANT = "stages123";
 
     private static final List<String> TITRES_ETAPES =
             List.of("Cahier des charges", "Conception", "Réalisation", "Rapport final");
@@ -173,7 +174,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private Enseignant enseignant(String prenom, String nom, String specialite, String motDePasseHache) {
         Enseignant enseignant = compte(new Enseignant(), prenom, nom, Role.ENSEIGNANT,
-                prenom.toLowerCase(), motDePasseHache);
+                prenom.toLowerCase() + ".ens", motDePasseHache);
         enseignant.setGrade("Maître assistant");
         enseignant.setDepartement("Informatique");
         enseignant.setSpecialite(specialite);
@@ -183,7 +184,7 @@ public class DataInitializer implements CommandLineRunner {
     private Etudiant etudiant(String prenom, String nom, String matricule, Enseignant encadrant,
             String motDePasseHache) {
         Etudiant etudiant = compte(new Etudiant(), prenom, nom, Role.ETUDIANT,
-                prenom.toLowerCase(), motDePasseHache);
+                prenom.toLowerCase() + ".etud", motDePasseHache);
         etudiant.setMatricule(matricule);
         etudiant.setFiliere("Génie informatique");
         etudiant.setNiveau("3e année");
