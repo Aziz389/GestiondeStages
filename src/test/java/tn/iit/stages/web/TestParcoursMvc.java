@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import tn.iit.stages.repository.*;
+import tn.iit.stages.entity.*;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,10 +21,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class TestParcoursMvc {
     @Autowired MockMvc mvc;
-    @Autowired EtudiantRepository etudiants;
-    @Autowired EnseignantRepository enseignants;
-    @Autowired EntrepriseRepository entreprises;
-    @Autowired StageRepository stages;
     @Autowired jakarta.persistence.EntityManager em;
 
     private final org.springframework.test.web.servlet.request.RequestPostProcessor
@@ -32,9 +28,13 @@ class TestParcoursMvc {
         prof = user("prof@iit.tn").roles("ENSEIGNANT"),
         eleve = user("eleve@iit.tn").roles("ETUDIANT");
 
-    @Autowired AdminRepository admins;
     @Autowired org.springframework.security.crypto.password.PasswordEncoder encodeur;
     private final String secret = java.util.UUID.randomUUID().toString();
+
+    private <T> T premier(Class<T> type) {
+        return em.createQuery("from " + type.getSimpleName() + " order by id", type)
+            .setMaxResults(1).getSingleResult();
+    }
 
     @org.junit.jupiter.api.BeforeEach
     void compteAdmin() {
@@ -44,7 +44,7 @@ class TestParcoursMvc {
         a.setRole(tn.iit.stages.entity.Role.ADMIN);
         a.setEmail("admin@iit.tn");
         a.setMotDePasse(encodeur.encode(secret));
-        admins.save(a);
+        em.persist(a);
     }
 
     @Test
@@ -75,7 +75,7 @@ class TestParcoursMvc {
                 .param("username","admin@iit.tn").param("password",secret))
                 .andExpect(redirectedUrl("/admin")).andReturn().getRequest().getSession();
         mvc.perform(get("/admin").session(session)).andExpect(status().isOk());
-        admins.findAll().getFirst().setActif(false);
+        premier(Admin.class).setActif(false);
         mvc.perform(get("/admin").session(session)).andExpect(status().isForbidden());
         mvc.perform(post("/logout").session(session).with(csrf())).andExpect(redirectedUrl("/login?logout"));
     }
@@ -94,8 +94,8 @@ class TestParcoursMvc {
             .param("nom","Atlas").param("secteur","IT").param("adresse","Rue 1")
             .param("ville","Sfax").param("email","contact@atlas.tn").param("telephone","71234567"))
             .andExpect(status().is3xxRedirection());
-        var e = etudiants.findAll().getFirst();
-        var p = enseignants.findAll().getFirst();
+        var e = premier(Etudiant.class);
+        var p = premier(Enseignant.class);
         assertTrue(e.isActif() && p.isActif());
         assertTrue(encodeur.matches(secret, e.getMotDePasse()));
         assertTrue(encodeur.matches(secret, p.getMotDePasse()));
@@ -107,12 +107,12 @@ class TestParcoursMvc {
             .param("enseignantId",p.getId().toString())).andExpect(status().is3xxRedirection());
         mvc.perform(post("/admin/stages/new").with(admin).with(csrf())
             .param("etudiantId",e.getId().toString()).param("sujet","Portail RH")
-            .param("entrepriseId",entreprises.findAll().getFirst().getId().toString())
+            .param("entrepriseId",premier(Entreprise.class).getId().toString())
             .param("dateDebut","2027-02-01").param("dateFin","2027-06-01"))
             .andExpect(status().is3xxRedirection());
         em.flush();
         em.clear();
-        var s = stages.findAll().getFirst();
+        var s = premier(Stage.class);
         assertEquals(4,s.getEtapes().size());
         String fiche = "/admin/stages/" + s.getId();
         mvc.perform(get(fiche+"/edit").with(admin)).andExpect(status().isOk())
@@ -193,7 +193,7 @@ class TestParcoursMvc {
             mvc.perform(post(base+"/etapes/{index}",ordre-1).with(prof).with(csrf()).param("decision","valider"))
                 .andExpect(flash().attributeExists("succes"));
         }
-        assertEquals(tn.iit.stages.entity.StatutStage.TERMINE, stages.findById(s.getId()).orElseThrow().getStatut());
+        assertEquals(tn.iit.stages.entity.StatutStage.TERMINE, em.find(Stage.class, s.getId()).getStatut());
         em.flush();
         em.clear();
         mvc.perform(get(base).with(prof))
@@ -208,19 +208,19 @@ class TestParcoursMvc {
             .andExpect(flash().attributeExists("succes"));
         mvc.perform(post(fiche+"/delete").with(admin).with(csrf()).param("confirmer","false"))
             .andExpect(redirectedUrl(fiche));
-        assertTrue(stages.existsById(s.getId()));
+        assertNotNull(em.find(Stage.class, s.getId()));
         mvc.perform(post(fiche+"/delete").with(admin).with(csrf()).param("confirmer","true"))
             .andExpect(redirectedUrl("/admin/stages"));
         em.flush();
         em.clear();
-        assertFalse(stages.existsById(s.getId()));
+        assertNull(em.find(Stage.class, s.getId()));
         mvc.perform(get("/etudiant").with(eleve)).andExpect(content().string(containsString("Aucun stage")));
         mvc.perform(post("/admin/stages/new").with(admin).with(csrf())
             .param("etudiantId",e.getId().toString()).param("sujet","Second stage")
-            .param("entrepriseId",entreprises.findAll().getFirst().getId().toString())
+            .param("entrepriseId",premier(Entreprise.class).getId().toString())
             .param("dateDebut","2027-02-01").param("dateFin","2027-06-01"))
             .andExpect(status().is3xxRedirection());
-        mvc.perform(post("/admin/stages/{id}/statut",stages.findAll().getFirst().getId())
+        mvc.perform(post("/admin/stages/{id}/statut",premier(Stage.class).getId())
             .with(admin).with(csrf()).param("statut","ANNULE")).andExpect(flash().attributeExists("succes"));
         mvc.perform(get("/etudiant").with(eleve)).andExpect(content().string(containsString("Annulé")));
     }
