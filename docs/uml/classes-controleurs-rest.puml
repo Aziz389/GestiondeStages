@@ -15,6 +15,7 @@ class AuthRestController <<RestController>> #FBE7C6 {
   - utilisateurMapper
   --
   + connecter() : POST /auth/login
+  + deconnecter() : POST /auth/logout
   + moi() : GET /auth/me
 }
 class EnseignantRestController <<RestController>> #FBE7C6 {

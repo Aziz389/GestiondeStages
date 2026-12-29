@@ -30,10 +30,10 @@ Textes de départ pour le rapport.
 - Deux contrôleurs suivent un acteur plutôt qu'une ressource : `EspaceEtudiantRestController` et `EspaceEnseignantRestController`. Ils répondent à « mon stage » et « mes étudiants », et réunissent plusieurs services.
 - Les contrôleurs dépendent des interfaces de service, jamais de leurs implémentations ni des repositories. On a donc pu les écrire et les tester avant que les services soient codés.
 - La sécurité a deux niveaux. `SecurityConfig` vérifie le rôle pour chaque route. `Acces` vérifie que le stage lu est bien celui de l'étudiant connecté ou d'un étudiant encadré ; l'administrateur peut tout lire. Pour les modifications, les services font ce contrôle.
-- `AuthRestController` ouvre une session : le navigateur reçoit un cookie et le renvoie à chaque appel. Les identifiants refusés donnent une erreur 401.
+- `AuthRestController` ouvre une session : le navigateur reçoit un cookie et le renvoie à chaque appel. Les identifiants refusés donnent une erreur 401. À la déconnexion, la session est détruite sur le serveur (204) : l'ancien cookie ne donne plus accès à rien, même après un rechargement de la page.
 - La méthode HTTP dit l'intention : `GET` lit, `POST` crée (201), `PUT` remplace, `PATCH` change une partie, `DELETE` supprime (204).
 
-**État.** Toutes les routes du contrat sont codées et utilisent les vrais services. `ControleursRestTest` vérifie chaque contrôleur avec des services simulés. `AuthRestControllerTest` et `ParcoursEtudiantTest` vérifient la connexion, une déclaration d'avancement et le refus du stage d'un autre étudiant (403), avec la vraie sécurité et une base H2.
+**État.** Toutes les routes du contrat sont codées et utilisent les vrais services. `ControleursRestTest` vérifie chaque contrôleur avec des services simulés. `AuthRestControllerTest` et `ParcoursEtudiantTest` vérifient la connexion, la déconnexion, une déclaration d'avancement et le refus du stage d'un autre étudiant (403), avec la vraie sécurité et une base H2.
 
 ## Classes des DTO et des mappers
 
