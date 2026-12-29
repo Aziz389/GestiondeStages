@@ -1,0 +1,112 @@
+@startuml 04-classes-persistance
+!pragma layout smetana
+title Gestion des stages : couche persistance (entités et repositories)
+hide empty members
+skinparam classAttributeIconSize 0
+
+interface "JpaRepository<T, Long>" as JpaRepository {
+  + save(T)
+  + findById(Long)
+  + findAll()
+  + delete(T)
+}
+
+package "tn.iit.stages.repository" {
+  interface UtilisateurRepository {
+    + findByEmail()
+  }
+  interface AdminRepository
+  interface EnseignantRepository {
+    + findByDepartement()
+  }
+  interface EtudiantRepository {
+    + findByEncadrantId()
+    + findByEncadrantIsNull()
+    + existsByMatricule()
+  }
+  interface EntrepriseRepository {
+    + findByNomContainingIgnoreCase()
+  }
+  interface StageRepository {
+    + findByEtudiantId()
+    + findByEtudiantEncadrantId()
+    + findByEntrepriseId()
+    + countByStatut()
+    + compterParEntreprise() «Query»
+  }
+  interface EtapeStageRepository {
+    + findByStageIdOrderByOrdreAsc()
+    + countByStatut()
+  }
+  interface AvancementRepository {
+    + findByStageIdOrderByDateDesc()
+  }
+  interface LivrableRepository {
+    + findByStageIdOrderByDateDepotDesc()
+  }
+  interface ReunionRepository {
+    + findByStageIdOrderByDateHeureDesc()
+    + findByStageEtudiantEncadrantIdAndDateHeureAfter()
+  }
+  interface ObservationRepository {
+    + findByStageIdOrderByDateDesc()
+  }
+}
+
+package "tn.iit.stages.entity" {
+  abstract class Utilisateur
+  class Admin
+  class Enseignant
+  class Etudiant
+  class Entreprise
+  class Stage
+  class EtapeStage
+  class Avancement
+  class Livrable
+  class Reunion
+  class Observation
+}
+
+' Héritage des repositories
+JpaRepository <|-- UtilisateurRepository
+JpaRepository <|-- AdminRepository
+JpaRepository <|-- EnseignantRepository
+JpaRepository <|-- EtudiantRepository
+JpaRepository <|-- EntrepriseRepository
+JpaRepository <|-- StageRepository
+JpaRepository <|-- EtapeStageRepository
+JpaRepository <|-- AvancementRepository
+JpaRepository <|-- LivrableRepository
+JpaRepository <|-- ReunionRepository
+JpaRepository <|-- ObservationRepository
+
+' Chaque repository gère une entité
+UtilisateurRepository ..> Utilisateur
+AdminRepository ..> Admin
+EnseignantRepository ..> Enseignant
+EtudiantRepository ..> Etudiant
+EntrepriseRepository ..> Entreprise
+StageRepository ..> Stage
+EtapeStageRepository ..> EtapeStage
+AvancementRepository ..> Avancement
+LivrableRepository ..> Livrable
+ReunionRepository ..> Reunion
+ObservationRepository ..> Observation
+
+' Relations entre entités
+Utilisateur <|-- Admin
+Utilisateur <|-- Enseignant
+Utilisateur <|-- Etudiant
+Etudiant "*" --> "0..1" Enseignant : encadrant
+Stage "0..1" --> "1" Etudiant : etudiant
+Stage "*" --> "1" Entreprise : entreprise
+Stage "1" *-- "*" EtapeStage
+Stage "1" *-- "*" Avancement
+Stage "1" *-- "*" Livrable
+Stage "1" *-- "*" Reunion
+Stage "1" *-- "*" Observation
+Avancement "*" --> "0..1" EtapeStage
+Livrable "*" --> "0..1" EtapeStage
+Observation "*" --> "1" Enseignant : auteur
+Observation "*" --> "0..1" Reunion
+@enduml

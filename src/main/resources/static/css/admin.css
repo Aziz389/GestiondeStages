@@ -1,0 +1,45 @@
+.students a.action { color: white; }
+.student-card { width: min(100%, 800px); margin: auto; }
+.students .subline { display: block; font-size: .85rem; font-weight: 400; margin-top: .2rem; }
+.students span.subline { color: #54676a; }
+.dashboard { display: grid; gap: 1.25rem; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.dash-heading, .stat-row, .company, .filters, .stage-status { display: flex; align-items: center; gap: .75rem; }
+.dash-heading, .company { justify-content: space-between; flex-wrap: wrap; }
+.dashboard .eyebrow { color: #09685f; margin-bottom: .3rem; }
+.dashboard h1 { margin: 0; }
+.demo, .dashboard small { background: #ffebc8; color: #714205; border-radius: 2rem; padding: .45rem .85rem; font-size: .85rem; font-weight: 600; }
+.metrics, .charts { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.charts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.dashboard article, .metric { background: white; border: 1px solid #dce7e4; border-radius: 1.15rem; padding: 1.5rem; }
+.dashboard a { color: #125d57; }
+.metric, .stat-row, .company { text-decoration: none; }
+.metric { display: flex; flex-direction: column; font-weight: 600; }
+.metric strong { font-size: 2.75rem; letter-spacing: -.04em; }
+.metric span { font-size: .9rem; margin-top: auto; }
+.dashboard .total { background: #09564f; color: white; }
+.dashboard .pending { background: #fff4df; color: #75460b; }
+.metric:hover span, .stat-row:hover span, .company:hover span { text-decoration: underline; }
+.dashboard h2 { font-size: 1.25rem; margin-bottom: 1.3rem; }
+.segments { display: flex; height: 1rem; border-radius: .5rem; overflow: hidden; margin-bottom: 1rem; }
+.dashboard i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; }
+.EN_COURS { background: #078376; }
+.EN_ATTENTE { background: #f1b146; }
+.TERMINE { background: #667bc1; }
+.VALIDE { background: #8bbd68; }
+.ANNULE { background: #c76659; }
+.stat-row { padding: .35rem 0; }
+.stat-row b { margin-left: auto; }
+.company { margin-top: 1.15rem; gap: .4rem; }
+.company progress { width: 100%; accent-color: #08756a; height: .85rem; }
+.filters { flex-wrap: wrap; align-items: end; margin-bottom: 1.25rem; gap: 1rem; font-size: .9rem; }
+.filters select { margin-top: .3rem; }
+.dashboard .table > :not(caption) > * > * { padding: .9rem .6rem; color: #234443; white-space: nowrap; }
+.dashboard thead { font-size: .85rem; --bs-table-bg: #f3f7f6; }
+.dashboard small { background: #e2f2ef; color: #09564f; margin-left: .4rem; }
+#stages { scroll-margin-top: 1rem; }
+@media (max-width: 767px) {
+    .metrics, .charts { grid-template-columns: minmax(0,1fr); gap: .8rem; }
+    .dashboard article, .metric { padding: 1rem; }
+    .filters label { width: 100%; }
+    .metric strong { font-size: 2rem; }
+}

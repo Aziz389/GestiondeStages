@@ -1,0 +1,634 @@
+/* Une couleur = un sens : --principal pour agir, orange = en attente,
+   vert = terminé, rouge = problème, gris = pas commencé. */
+:root {
+  --fond: #eef3f2;
+  --carte: #ffffff;
+  --texte: #14211f;
+  --discret: #50605d;
+  --bordure: #d3dddb;
+  --champ: #7d8f8b;
+  --principal: #0b5f5a;
+  --principal-fonce: #084643;
+  --principal-clair: #dcefec;
+  --vert: #1b6b3a;
+  --vert-clair: #ddf3e4;
+  --orange: #8a4b00;
+  --orange-clair: #ffeccb;
+  --rouge: #a3231c;
+  --rouge-clair: #fde3e1;
+  --rayon: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 1rem/1.55 'Segoe UI', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+a {
+  color: var(--principal);
+}
+
+:focus-visible {
+  outline: 3px solid #e39a1f;
+  outline-offset: 2px;
+}
+
+.discret {
+  color: var(--discret);
+  font-size: 0.95rem;
+}
+
+/* --- Cadre : en-tête, menu, contenu --- */
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.8rem max(1rem, calc((100% - 1000px) / 2));
+  background: var(--principal-fonce);
+  color: white;
+}
+
+.entete strong {
+  font-size: 1.15rem;
+}
+
+.compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.compte button {
+  border-color: white;
+  background: transparent;
+}
+
+.compte button:hover {
+  background: white;
+  color: var(--principal-fonce);
+}
+
+.connexion {
+  max-width: 460px;
+}
+
+.menu {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 max(0.5rem, calc((100% - 1000px) / 2));
+  background: var(--carte);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.icone {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu a:hover {
+  background: var(--fond);
+}
+
+/* NavLink ajoute la classe « active » au lien de la page affichée */
+.menu a.active {
+  border-bottom-color: var(--principal);
+  color: var(--principal);
+  font-weight: 600;
+}
+
+.contenu {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 1032px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.titre-page {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.carte {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.carte-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+}
+
+.infos dt {
+  color: var(--discret);
+  font-size: 0.95rem;
+}
+
+.infos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* --- « À faire maintenant » : la première chose à lire --- */
+
+.a-faire {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.1rem 1.5rem;
+  border-radius: var(--rayon);
+  background: var(--principal-clair);
+}
+
+.a-faire strong {
+  font-size: 1.15rem;
+}
+
+.a-faire-orange {
+  background: var(--orange-clair);
+}
+
+.a-faire-vert {
+  background: var(--vert-clair);
+}
+
+.a-faire-rouge {
+  background: var(--rouge-clair);
+}
+
+/* --- Listes --- */
+
+.etapes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.etape:last-child {
+  padding-bottom: 0;
+}
+
+.etape-corps {
+  flex: 1;
+  display: grid;
+  gap: 0.2rem;
+  white-space: pre-line; /* garde les retours à la ligne saisis */
+}
+
+.commentaire {
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--fond);
+}
+
+/* Parcours : les étapes reliées par un trait, comme un chemin */
+.parcours .etape {
+  position: relative;
+  padding: 0 0 1.6rem;
+  border: 0;
+}
+
+.parcours .etape:last-child {
+  padding-bottom: 0;
+}
+
+.parcours .etape:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 2.4rem;
+  bottom: 0;
+  left: 1.1rem;
+  width: 3px;
+  background: var(--bordure);
+}
+
+.parcours .etape-VALIDEE:not(:last-child)::before {
+  background: var(--vert);
+}
+
+.etape-ordre {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--champ);
+  border-radius: 50%;
+  background: var(--carte);
+  color: var(--discret);
+  font-weight: 700;
+}
+
+.etape-VALIDEE .etape-ordre {
+  border-color: var(--vert);
+  background: var(--vert);
+  color: white;
+}
+
+.etape-SOUMISE .etape-ordre {
+  border-color: var(--orange);
+  background: var(--orange-clair);
+  color: var(--orange);
+}
+
+.etape-REJETEE .etape-ordre {
+  border-color: var(--rouge);
+  background: var(--rouge-clair);
+  color: var(--rouge);
+}
+
+.retard {
+  color: var(--rouge);
+  font-weight: 600;
+}
+
+.initiales {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: var(--principal-clair);
+  color: var(--principal-fonce);
+  font-weight: 700;
+}
+
+.etudiant {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.etudiant .etape-corps {
+  flex-basis: 15rem;
+}
+
+/* --- Badges --- */
+
+.badge {
+  flex: none;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.badge-gris {
+  background: #e5eae9;
+  color: #3f4d4a;
+}
+
+.badge-bleu {
+  background: #dfeafb;
+  color: #1d4b86;
+}
+
+.badge-vert {
+  background: var(--vert-clair);
+  color: var(--vert);
+}
+
+.badge-orange {
+  background: var(--orange-clair);
+  color: var(--orange);
+}
+
+.badge-rouge {
+  background: var(--rouge-clair);
+  color: var(--rouge);
+}
+
+/* --- Avancement --- */
+
+.pourcentage {
+  color: var(--principal);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bordure);
+  appearance: none;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--bordure);
+}
+
+progress::-webkit-progress-value {
+  background: var(--principal);
+}
+
+progress::-moz-progress-bar {
+  background: var(--principal);
+}
+
+/* --- Formulaires --- */
+
+.formulaire {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.champs-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1.1rem;
+}
+
+.champ {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.champ label {
+  font-weight: 600;
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--champ);
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.champ textarea {
+  resize: vertical;
+}
+
+.champ-erreur {
+  color: var(--rouge);
+  font-weight: 600;
+}
+
+.curseur {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.curseur input[type='range'] {
+  padding: 0;
+  border: 0;
+  accent-color: var(--principal);
+}
+
+.message {
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.message-erreur {
+  background: var(--rouge-clair);
+  color: var(--rouge);
+}
+
+.message-succes {
+  background: var(--vert-clair);
+  color: var(--vert);
+}
+
+/* --- Boutons : plein = action principale, contour = action secondaire --- */
+
+button,
+.bouton {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--principal);
+  border-radius: 8px;
+  background: var(--principal);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.bouton:hover {
+  border-color: var(--principal-fonce);
+  background: var(--principal-fonce);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.bouton-secondaire,
+.bouton-rejet {
+  background: white;
+  color: var(--principal);
+}
+
+.bouton-secondaire:hover {
+  background: var(--principal-clair);
+}
+
+.bouton-rejet {
+  border-color: var(--rouge);
+  color: var(--rouge);
+}
+
+.bouton-rejet:hover {
+  border-color: var(--rouge);
+  background: var(--rouge-clair);
+}
+
+.decision {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* Action principale d'une page : facile à voir et à toucher */
+.bouton-ajout {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.6rem;
+  font-size: 1.1rem;
+}
+
+.confirmation {
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--principal-clair);
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* --- Onglets du détail d'un stage --- */
+
+.onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.onglets button {
+  border-color: var(--bordure);
+  background: var(--carte);
+  color: var(--texte);
+}
+
+.onglets button:hover {
+  border-color: var(--principal);
+}
+
+.onglets button[aria-pressed='true'] {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: white;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .contenu {
+    padding-top: 1.25rem;
+  }
+
+  .carte {
+    padding: 1.1rem;
+  }
+
+  /* Quatre liens sur la largeur de l'écran, sans défilement */
+  .menu {
+    gap: 0;
+    padding: 0;
+  }
+
+  .menu a {
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .icone {
+    margin: 0;
+  }
+
+  .bouton-ajout {
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  /* Le badge passe sous le texte pour lui laisser la place */
+  .parcours .etape,
+  .liste-badge .etape {
+    flex-wrap: wrap;
+  }
+
+  .parcours .etape-corps {
+    flex-basis: calc(100% - 3.4rem);
+  }
+
+  .parcours .badge {
+    margin-left: 3.4rem;
+  }
+
+  .liste-badge .etape-corps {
+    flex-basis: 100%;
+  }
+}

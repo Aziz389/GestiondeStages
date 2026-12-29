@@ -19,6 +19,16 @@ docker compose up -d mysql      # MySQL 8.4 sur localhost:3307 (base gestion_sta
 
 Ou lancer `GestionStagesApplication` depuis l'IDE (profil `dev` par défaut).
 
+## Comptes de démonstration
+
+Créés au démarrage quand la base ne contient aucun utilisateur (`config/DataInitializer`). Données fictives.
+
+| Rôle | Email | Mot de passe |
+| --- | --- | --- |
+| Admin | `admin@stages.test` | `Admin@123` |
+| Enseignant | `karim@stages.test` (aussi `leila`, `mehdi`) | `Prof@123` |
+| Étudiant | `ali@stages.test` (aussi `sami`, `mona`, `yasmine`, `omar`, `nour`) | `Etud@123` |
+
 ## Avant chaque Pull Request
 
 ```bash
