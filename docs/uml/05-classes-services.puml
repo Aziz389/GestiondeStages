@@ -1,0 +1,113 @@
+@startuml 05-classes-services
+!pragma layout smetana
+title Gestion des stages : classes des services et des exceptions
+left to right direction
+' Sans ceci, le point de « service.impl » créerait un paquetage dans un autre
+set separator none
+hide empty members
+skinparam packageStyle rectangle
+
+package "service (contrat)" {
+  interface EtudiantService {
+    + create(etudiant)
+    + affecterEncadrant(etudiantId, enseignantId)
+    + findNonAffectes()
+  }
+  interface EnseignantService {
+    + create(enseignant)
+    + delete(id)
+  }
+  interface EntrepriseService {
+    + search(nom)
+    + delete(id)
+  }
+  interface StageService {
+    + create(stage, etudiantId, entrepriseId)
+    + changerStatut(id, statut)
+    + findByEncadrant(enseignantId)
+  }
+  interface EtapeService {
+    + soumettre(etapeId, etudiantId)
+    + valider(etapeId, enseignantId, commentaire)
+    + rejeter(etapeId, enseignantId, commentaire)
+  }
+  interface SuiviEtudiantService {
+    + declarerAvancement(etudiantId, avancement, etapeId)
+    + deposerLivrable(etudiantId, livrable, etapeId)
+  }
+  interface ReunionService {
+    + planifier(stageId, enseignantId, reunion)
+    + marquerEffectuee(id, enseignantId, compteRendu)
+    + findAVenir(enseignantId)
+  }
+  interface ObservationService {
+    + ajouter(stageId, enseignantId, observation, reunionId)
+  }
+  interface StatistiqueService {
+    + getStatistiques()
+  }
+  interface UtilisateurCourantService {
+    + getUtilisateurCourant()
+  }
+}
+
+package "service.impl (règles métier)" {
+  class EtudiantServiceImpl
+  class EnseignantServiceImpl
+  class EntrepriseServiceImpl
+  class StageServiceImpl
+  class EtapeServiceImpl
+  class SuiviEtudiantServiceImpl
+  class ReunionServiceImpl
+  class ObservationServiceImpl
+  class StatistiqueServiceImpl
+  class UtilisateurCourantServiceImpl
+  class Comptes {
+    ~ preparer(compte, role)
+    ~ modifier(compte, saisie)
+  }
+  class ReglesStage {
+    ~ lire(stageId)
+    ~ verifierEncadrant(stage, enseignantId)
+    ~ verifierEtudiant(stage, etudiantId)
+    ~ verifierEnCours(stage)
+  }
+}
+
+EtudiantService <|.. EtudiantServiceImpl
+EnseignantService <|.. EnseignantServiceImpl
+EntrepriseService <|.. EntrepriseServiceImpl
+StageService <|.. StageServiceImpl
+EtapeService <|.. EtapeServiceImpl
+SuiviEtudiantService <|.. SuiviEtudiantServiceImpl
+ReunionService <|.. ReunionServiceImpl
+ObservationService <|.. ObservationServiceImpl
+StatistiqueService <|.. StatistiqueServiceImpl
+UtilisateurCourantService <|.. UtilisateurCourantServiceImpl
+
+EtudiantServiceImpl --> Comptes
+EnseignantServiceImpl --> Comptes
+StageServiceImpl --> ReglesStage
+EtapeServiceImpl --> ReglesStage
+SuiviEtudiantServiceImpl --> ReglesStage
+ReunionServiceImpl --> ReglesStage
+ObservationServiceImpl --> ReglesStage
+ReglesStage --> UtilisateurCourantService
+
+package "exception" {
+  class RuntimeException
+  class RessourceIntrouvableException <<404>>
+  class RegleMetierException <<409>>
+  class DoublonException <<409>>
+  class AccesRefuseException <<403>>
+}
+RuntimeException <|-- RessourceIntrouvableException
+RuntimeException <|-- RegleMetierException
+RuntimeException <|-- DoublonException
+RuntimeException <|-- AccesRefuseException
+
+Comptes ..> DoublonException : lève
+ReglesStage ..> AccesRefuseException : lève
+ReglesStage ..> RegleMetierException : lève
+ReglesStage ..> RessourceIntrouvableException : lève
+@enduml
