@@ -33,7 +33,8 @@ public interface StageService {
     Stage create(Stage stage, Long etudiantId, Long entrepriseId);
 
     /**
-     * Modifie le sujet, la description, les dates et le tuteur ; pas l'étudiant, l'entreprise ni le statut.
+     * Modifie le sujet, la description, les dates et le tuteur ; jamais l'étudiant ni le statut.
+     * L'entreprise change si la saisie en contient une, sinon elle est gardée.
      *
      * @throws RegleMetierException si dateFin n'est pas après dateDebut
      */
