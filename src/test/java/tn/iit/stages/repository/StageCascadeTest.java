@@ -82,6 +82,12 @@ class StageCascadeTest {
         em.flush();
         em.clear();
 
+        // Les liens doivent être en base, sinon l'ordre de suppression ne serait pas testé.
+        assertThat(em.find(Avancement.class, avancement.getId()).getEtape()).isNotNull();
+        assertThat(em.find(Livrable.class, livrable.getId()).getEtape()).isNotNull();
+        assertThat(em.find(Observation.class, observation.getId()).getReunion()).isNotNull();
+        em.clear();
+
         em.remove(em.find(Stage.class, stage.getId()));
         em.flush();
         em.clear();
