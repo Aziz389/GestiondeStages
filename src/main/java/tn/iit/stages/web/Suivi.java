@@ -25,10 +25,10 @@ public class Suivi {
 
     private static String titre(EtapeStage e) { return e == null ? "Stage" : e.getTitre(); }
 
-    Suivi(Stage s, ActionsSuivi actions) {
+    Suivi(Stage s, ActionsSuivi actions, ServicesSsr services) {
         this.actions = actions;
         stageId = s.getId();
-        etapes = s.getEtapes().stream().sorted(Comparator.comparingInt(EtapeStage::getOrdre))
+        etapes = services.etapes(s).stream().sorted(Comparator.comparingInt(EtapeStage::getOrdre))
             .map(e -> new Etape(e.getTitre(), switch (e.getStatut()) {
                 case A_FAIRE -> "À faire";
                 case EN_COURS -> "En cours";
@@ -36,19 +36,19 @@ public class Suivi {
                 case VALIDEE -> "Validée";
                 case REJETEE -> "Rejetée";
             }, Objects.toString(e.getCommentaireValidation(), ""))).toList();
-        reunions = s.getReunions().stream().map(r -> new Reunion(r.getId(),
+        reunions = services.reunions(s).stream().map(r -> new Reunion(r.getId(),
             new ReunionForm(r.getDateHeure(), r.getLieu(), r.getOrdreDuJour()), switch (r.getStatut()) {
                 case PLANIFIEE -> "Planifiée";
                 case EFFECTUEE -> "Effectuée";
                 case ANNULEE -> "Annulée";
             }, r.getCompteRendu())).sorted(Comparator.comparing(r -> r.infos().dateHeure())).toList();
-        notes = s.getObservations().stream().sorted(Comparator.comparing(Observation::getId).reversed())
+        notes = services.observations(s).stream().sorted(Comparator.comparing(Observation::getId).reversed())
             .map(n -> new Note(n.getAuteur().getPrenom() + " " + n.getAuteur().getNom(), n.getDate(),
                 new ObservationForm(n.getType().name(), n.getContenu(),
                     n.getReunion() == null ? null : n.getReunion().getId()))).toList();
-        avancements = s.getAvancements().stream().sorted(Comparator.comparing(Avancement::getId).reversed())
+        avancements = services.avancements(s).stream().sorted(Comparator.comparing(Avancement::getId).reversed())
             .map(a -> new Progression(a.getDate(), a.getPourcentage(), a.getDescription(), titre(a.getEtape()))).toList();
-        livrables = s.getLivrables().stream().sorted(Comparator.comparing(Livrable::getId).reversed())
+        livrables = services.livrables(s).stream().sorted(Comparator.comparing(Livrable::getId).reversed())
             .map(l -> new Depot(l.getTitre(), l.getDescription(),
                 new LivrableForm(l.getTitre(), l.getLien(), l.getDescription(), null).lienValide() ? l.getLien() : null,
                 titre(l.getEtape()), l.getDateDepot())).toList();
