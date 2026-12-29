@@ -1,6 +1,5 @@
 package tn.iit.stages.api;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,7 +13,6 @@ import tn.iit.stages.service.StatistiqueService;
 
 /** Tableau de bord de l'administrateur. */
 @Tag(name = "Statistiques")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

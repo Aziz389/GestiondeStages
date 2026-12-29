@@ -16,7 +16,7 @@ Textes de départ pour le rapport.
 - L'identifiant de l'étudiant est lu dans la session (`Acces.monId()`), jamais dans la requête : un étudiant ne peut pas déclarer un avancement à la place d'un autre. Le diagramme suppose l'étudiant déjà connecté.
 - Toutes les erreurs passent par `GestionErreursApi` et ont le même format, `ErreurDTO`. Le front les traite donc d'une seule façon.
 
-**État.** Le front, le contrôleur, le mapper et la gestion des erreurs sont codés, et testés avec un service simulé. La partie entre le service et la base suit le contrat : à vérifier avec l'implémentation des services (#5).
+**État.** Tout le trajet est codé. `ParcoursEtudiantTest` le vérifie sans simulation, de la connexion à une base H2 : 40 % est accepté (201), puis 30 % est refusé (409) et rien n'est enregistré. Le front est testé à part, avec des réponses simulées.
 
 ## Classes des contrôleurs REST
 
@@ -33,7 +33,7 @@ Textes de départ pour le rapport.
 - `AuthRestController` ouvre une session : le navigateur reçoit un cookie et le renvoie à chaque appel. Les identifiants refusés donnent une erreur 401.
 - La méthode HTTP dit l'intention : `GET` lit, `POST` crée (201), `PUT` remplace, `PATCH` change une partie, `DELETE` supprime (204).
 
-**État.** Toutes les routes du contrat sont codées. La connexion est testée avec la vraie sécurité et une base H2 ; les autres routes sont testées avec des services simulés, en attendant leur implémentation (#5).
+**État.** Toutes les routes du contrat sont codées et utilisent les vrais services. `ControleursRestTest` vérifie chaque contrôleur avec des services simulés. `AuthRestControllerTest` et `ParcoursEtudiantTest` vérifient la connexion, une déclaration d'avancement et le refus du stage d'un autre étudiant (403), avec la vraie sécurité et une base H2.
 
 ## Classes des DTO et des mappers
 

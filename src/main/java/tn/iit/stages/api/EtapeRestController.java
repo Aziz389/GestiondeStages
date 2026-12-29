@@ -1,6 +1,5 @@
 package tn.iit.stages.api;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,7 +17,6 @@ import tn.iit.stages.service.EtapeService;
 
 /** Étapes d'un stage : l'étudiant soumet, l'encadrant valide ou rejette. */
 @Tag(name = "Étapes")
-@Lazy // provisoire, voir package-info
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
