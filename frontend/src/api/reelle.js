@@ -1,69 +1,66 @@
 // Appels à l'API REST de Spring Boot : une fonction par route du contrat.
 import { appeler } from './client.js'
 
+// --- Connexion : l'API garde l'utilisateur dans la session (cookie envoyé par le navigateur) ---
+
+export const AIDE_CONNEXION = null
+
+export const connecter = (identifiants) => appeler('POST', '/api/auth/login', identifiants)
+
+// L'utilisateur connecté, ou null.
+export async function getMoi() {
+  try {
+    return await appeler('GET', '/api/auth/me')
+  } catch (erreur) {
+    if (erreur.status === 401) return null
+    throw erreur
+  }
+}
+
 // --- Étudiant ---
 
-export const getMonStage = () => appeler('GET', etudiant('/api/etudiant/stage'))
+export const getMonStage = () => appeler('GET', '/api/etudiant/stage')
 
-export const soumettreEtape = (etapeId) =>
-  appeler('PATCH', etudiant(`/api/etapes/${etapeId}/soumettre`))
+export const soumettreEtape = (etapeId) => appeler('PATCH', `/api/etapes/${etapeId}/soumettre`)
 
-export const getAvancements = () => appeler('GET', etudiant('/api/etudiant/avancements'))
+export const getAvancements = () => appeler('GET', '/api/etudiant/avancements')
 
 export const declarerAvancement = (avancement) =>
-  appeler('POST', etudiant('/api/etudiant/avancements'), avancement)
+  appeler('POST', '/api/etudiant/avancements', avancement)
 
-export const getLivrables = () => appeler('GET', etudiant('/api/etudiant/livrables'))
+export const getLivrables = () => appeler('GET', '/api/etudiant/livrables')
 
 export const deposerLivrable = (livrable) =>
-  appeler('POST', etudiant('/api/etudiant/livrables'), livrable)
+  appeler('POST', '/api/etudiant/livrables', livrable)
 
-export const getMesObservations = () => appeler('GET', etudiant('/api/etudiant/observations'))
+export const getMesObservations = () => appeler('GET', '/api/etudiant/observations')
 
 // --- Enseignant ---
 
-export const getMesEtudiants = () => appeler('GET', enseignant('/api/enseignant/etudiants'))
+export const getMesEtudiants = () => appeler('GET', '/api/enseignant/etudiants')
 
-export const getStage = (id) => appeler('GET', enseignant(`/api/stages/${id}`))
+export const getStage = (id) => appeler('GET', `/api/stages/${id}`)
 
 export const validerEtape = (etapeId, commentaire) =>
-  appeler('PATCH', enseignant(`/api/etapes/${etapeId}/valider`), { commentaire })
+  appeler('PATCH', `/api/etapes/${etapeId}/valider`, { commentaire })
 
 export const rejeterEtape = (etapeId, commentaire) =>
-  appeler('PATCH', enseignant(`/api/etapes/${etapeId}/rejeter`), { commentaire })
+  appeler('PATCH', `/api/etapes/${etapeId}/rejeter`, { commentaire })
 
-export const getReunions = (stageId) =>
-  appeler('GET', enseignant(`/api/stages/${stageId}/reunions`))
+export const getReunions = (stageId) => appeler('GET', `/api/stages/${stageId}/reunions`)
 
 export const planifierReunion = (stageId, reunion) =>
-  appeler('POST', enseignant(`/api/stages/${stageId}/reunions`), reunion)
+  appeler('POST', `/api/stages/${stageId}/reunions`, reunion)
 
 export const modifierReunion = (id, reunion) =>
-  appeler('PUT', enseignant(`/api/reunions/${id}`), reunion)
+  appeler('PUT', `/api/reunions/${id}`, reunion)
 
 export const marquerEffectuee = (id, compteRendu) =>
-  appeler('PATCH', enseignant(`/api/reunions/${id}/effectuee`), { compteRendu })
+  appeler('PATCH', `/api/reunions/${id}/effectuee`, { compteRendu })
 
-export const annulerReunion = (id) =>
-  appeler('PATCH', enseignant(`/api/reunions/${id}/annuler`))
+export const annulerReunion = (id) => appeler('PATCH', `/api/reunions/${id}/annuler`)
 
-export const getObservations = (stageId) =>
-  appeler('GET', enseignant(`/api/stages/${stageId}/observations`))
+export const getObservations = (stageId) => appeler('GET', `/api/stages/${stageId}/observations`)
 
 export const ajouterObservation = (stageId, observation) =>
-  appeler('POST', enseignant(`/api/stages/${stageId}/observations`), observation)
-
-// --- Provisoire : avant le login (issue #6), l'API reçoit l'identité en paramètre. ---
-// Après, elle la lira dans la session et ces deux fonctions disparaîtront.
-
-function etudiant(url) {
-  return avecId(url, 'etudiantId', import.meta.env?.VITE_ETUDIANT_ID)
-}
-
-function enseignant(url) {
-  return avecId(url, 'enseignantId', import.meta.env?.VITE_ENSEIGNANT_ID)
-}
-
-function avecId(url, nom, id) {
-  return id ? `${url}?${nom}=${encodeURIComponent(id)}` : url
-}
+  appeler('POST', `/api/stages/${stageId}/observations`, observation)

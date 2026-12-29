@@ -6,7 +6,12 @@ import * as reelle from './reelle.js'
 
 const source = import.meta.env.VITE_API === 'reelle' ? reelle : fictive
 
+export { surSessionExpiree } from './client.js'
+
 export const {
+  AIDE_CONNEXION,
+  connecter,
+  getMoi,
   getMonStage,
   getStage,
   soumettreEtape,

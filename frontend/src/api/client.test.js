@@ -1,7 +1,7 @@
 // Lancer avec : npm test (outil de test intégré à Node, sans dépendance)
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { appeler } from './client.js'
+import { appeler, surSessionExpiree } from './client.js'
 import * as fictive from './fictive/index.js'
 import * as reelle from './reelle.js'
 
@@ -66,6 +66,20 @@ test('un serveur arrêté donne un message clair', async () => {
 test('une réponse 204 sans contenu donne null', async () => {
   globalThis.fetch = async () => new Response(null, { status: 204 })
   assert.equal(await appeler('DELETE', '/api/x'), null)
+})
+
+test('une session expirée prévient l’application, pas un mauvais mot de passe', async () => {
+  let expirations = 0
+  surSessionExpiree(() => expirations++)
+
+  simuler('{"erreur": "IDENTIFIANTS_INVALIDES", "message": "Email ou mot de passe incorrect"}', 401)
+  await assert.rejects(reelle.connecter({}), { message: 'Email ou mot de passe incorrect' })
+  assert.equal(expirations, 0)
+
+  simuler('{"erreur": "NON_CONNECTE", "message": "Vous devez être connecté"}', 401)
+  await assert.rejects(reelle.getMonStage(), { status: 401 })
+  assert.equal(expirations, 1)
+  assert.equal(await reelle.getMoi(), null)
 })
 
 test('les versions fictive et réelle ont les mêmes fonctions', () => {

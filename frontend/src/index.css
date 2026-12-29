@@ -83,25 +83,25 @@ a {
   font-size: 1.15rem;
 }
 
-.choix-espace {
+.compte {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
-.choix-espace a {
-  padding: 0.35rem 1rem;
-  border-radius: 999px;
-  color: white;
-  text-decoration: none;
+.compte button {
+  border-color: white;
+  background: transparent;
 }
 
-.choix-espace a.active {
+.compte button:hover {
   background: white;
   color: var(--principal-fonce);
-  font-weight: 600;
+}
+
+.connexion {
+  max-width: 460px;
 }
 
 .menu {
