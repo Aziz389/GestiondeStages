@@ -17,7 +17,7 @@ import tn.iit.stages.web.form.EntrepriseForm;
 public class EntreprisesController {
     private static final String LISTE = "redirect:/admin/entreprises";
     @org.springframework.web.bind.annotation.ModelAttribute
-    void verifierAcces() { AccesMvc.exiger("ADMIN"); }
+    void verifierAcces() { annuaire.verifierAdmin(); }
 
     private final Annuaire annuaire;
 

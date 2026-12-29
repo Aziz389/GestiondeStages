@@ -11,7 +11,14 @@
         <p class="text-secondary mt-2">Tous les champs sont obligatoires.</p>
         <form method="post" th:object="${enseignantForm}"
               th:action="${id == null} ? @{/admin/enseignants/new} : @{/admin/enseignants/{id}/edit(id=${id})}">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
             <div class="row g-3">
+                <div class="col-md-6" th:if="${id == null and !maquette}">
+                    <label for="motDePasse" class="form-label">Mot de passe initial</label>
+                    <input id="motDePasse" name="motDePasse" type="password" autocomplete="new-password"
+                           class="form-control" minlength="8" maxlength="72" required>
+                    <small>Au moins 8 caractères. Utilisez un mot de passe unique.</small>
+                </div>
                 <div class="col-md-6">
                     <label class="form-label" for="prenom">Prénom</label>
                     <input class="form-control" type="text" th:field="*{prenom}" th:errorclass="is-invalid" maxlength="80" required>

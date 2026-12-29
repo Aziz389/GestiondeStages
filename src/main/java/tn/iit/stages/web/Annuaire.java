@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
@@ -40,15 +40,13 @@ public class Annuaire {
         return valeur.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private long identite(Role role, Long demande) {
-        String email = AccesMvc.exiger(role.name());
-        return utilisateurs.findByEmail(email)
-            .filter(u -> u.isActif() && u.getRole() == role && (demande == null || demande.equals(u.getId())))
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN)).getId();
-    }
+    private final PasswordEncoder encodeur;
+    private final AccesMvc acces;
 
-    Fiche etudiantConnecte(Long id) { return lire(identite(Role.ETUDIANT, id)); }
-    Prof profConnecte(Long id) { return enseignant(identite(Role.ENSEIGNANT, id)); }
+    void verifierAdmin() { acces.verifier(Role.ADMIN, null); }
+
+    Fiche etudiantConnecte(Long id) { return lire(acces.verifier(Role.ETUDIANT, id)); }
+    Prof profConnecte(Long id) { return enseignant(acces.verifier(Role.ENSEIGNANT, id)); }
 
     private Prof prof(Enseignant e) {
         return e == null ? null : new Prof(e.getId(), new EnseignantForm(e.getPrenom(), e.getNom(),
@@ -73,12 +71,11 @@ public class Annuaire {
                 !u.getId().equals(id) && u.getEmail().equalsIgnoreCase(email));
     }
 
-    private void compte(Utilisateur u, Role role, String prenom, String nom, String email) {
+    private void compte(Utilisateur u, Role role, String prenom, String nom, String email, String motDePasse) {
         if (u.getId() == null) {
             u.setRole(role);
-            // Aucun mot de passe commun. L'activation relève du futur service de comptes.
-            u.setActif(false);
-            u.setMotDePasse(new BCryptPasswordEncoder().encode(UUID.randomUUID().toString()));
+            u.setActif(true);
+            u.setMotDePasse(encodeur.encode(motDePasse));
         }
         u.setPrenom(prenom);
         u.setNom(nom);
@@ -86,7 +83,7 @@ public class Annuaire {
     }
 
     @Transactional
-    void enregistrer(Long id, EtudiantForm f, Errors erreurs) {
+    void enregistrer(Long id, EtudiantForm f, String motDePasse, Errors erreurs) {
         var e = id == null ? new Etudiant() : obtenir(etudiants.findById(id));
         if (emailPris(f.email(), id))
             erreurs.rejectValue("email", "doublon", "Cette adresse est déjà utilisée.");
@@ -94,7 +91,7 @@ public class Annuaire {
                 && a.getMatricule().equalsIgnoreCase(f.matricule())))
             erreurs.rejectValue("matricule", "doublon", "Ce matricule est déjà utilisé.");
         if (erreurs.hasErrors()) return;
-        compte(e, Role.ETUDIANT, f.prenom(), f.nom(), f.email());
+        compte(e, Role.ETUDIANT, f.prenom(), f.nom(), f.email(), motDePasse);
         e.setMatricule(f.matricule());
         e.setFiliere(f.filiere());
         e.setNiveau(f.niveau());
@@ -102,10 +99,10 @@ public class Annuaire {
     }
 
     @Transactional
-    boolean sauverEnseignant(Long id, EnseignantForm f) {
+    boolean sauverEnseignant(Long id, EnseignantForm f, String motDePasse) {
         var e = id == null ? new Enseignant() : obtenir(enseignants.findById(id));
         if (emailPris(f.email(), id)) return false;
-        compte(e, Role.ENSEIGNANT, f.prenom(), f.nom(), f.email());
+        compte(e, Role.ENSEIGNANT, f.prenom(), f.nom(), f.email(), motDePasse);
         e.setGrade(f.grade());
         e.setDepartement(f.departement());
         e.setSpecialite(f.specialite());
@@ -189,19 +186,55 @@ public class Annuaire {
         if (entreprise.isEmpty()) return -2;
         Stage s = new Stage();
         s.setEtudiant(e.get());
-        s.setEntreprise(entreprise.get());
+        remplir(s, f, entreprise.get());
+        initialiserEtapes(s);
+        return stages.save(s).getId();
+    }
+
+    private void remplir(Stage s, StageForm f, Entreprise entreprise) {
+        s.setEntreprise(entreprise);
         s.setSujet(f.sujet());
         s.setDescription(f.description());
         s.setDateDebut(f.dateDebut());
         s.setDateFin(f.dateFin());
         s.setTuteurEntreprise(f.tuteurEntreprise());
+    }
+
+    @Transactional
+    void modifierStage(long id, StageForm f, Errors erreurs) {
+        Stage s = obtenir(stages.findById(id));
+        if (!s.getEtudiant().getId().equals(f.etudiantId()))
+            erreurs.rejectValue("etudiantId", "titulaire", "Le stage doit rester associé à son étudiant.");
+        var entreprise = entreprises.findById(f.entrepriseId());
+        if (entreprise.isEmpty())
+            erreurs.rejectValue("entrepriseId", "introuvable", "Entreprise introuvable.");
+        if (!erreurs.hasErrors()) remplir(s, f, entreprise.orElseThrow());
+    }
+
+    @Transactional
+    boolean changerStatut(long id, StatutStage cible) {
+        var s = obtenir(stages.findById(id));
+        boolean possible = switch (cible) {
+            case ANNULE -> s.getStatut() == StatutStage.EN_ATTENTE || s.getStatut() == StatutStage.EN_COURS;
+            case VALIDE -> s.getStatut() == StatutStage.TERMINE;
+            default -> false;
+        };
+        if (possible) s.setStatut(cible);
+        return possible;
+    }
+
+    @Transactional
+    void supprimerStage(long id) {
+        stages.delete(obtenir(stages.findById(id)));
+    }
+
+    private void initialiserEtapes(Stage s) {
         for (String titre : List.of("Cahier des charges", "Conception", "Réalisation", "Rapport final")) {
             var etape = new EtapeStage();
             etape.setOrdre(s.getEtapes().size() + 1);
             etape.setTitre(titre);
             s.ajouterEtape(etape);
         }
-        return stages.save(s).getId();
     }
 
     @Transactional

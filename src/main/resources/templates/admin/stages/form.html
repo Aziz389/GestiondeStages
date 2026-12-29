@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Nouveau stage', ~{::section})}">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Fiche de stage', ~{::section})}">
 <body>
 <section class="dashboard students">
     <div class="dash-heading">
@@ -7,14 +7,14 @@
         <span class="demo" th:if="${maquette}">Maquette · Données de session</span>
     </div>
     <article class="student-card">
-        <h1>Créer un stage</h1>
+        <h1 th:text="${id == null ? 'Créer un stage' : 'Modifier le stage'}"></h1>
         <div class="alert alert-warning mt-3" th:if="${etudiants.isEmpty()}">
             Aucun étudiant disponible. <a th:href="@{/admin/etudiants/new}">Ajouter un étudiant</a>
         </div>
         <div class="alert alert-warning mt-3" th:if="${entreprises.isEmpty()}">
             Aucune entreprise disponible. <a th:href="@{/admin/entreprises/new}">Ajouter une entreprise</a>
         </div>
-        <form method="post" th:action="@{/admin/stages/new}" th:object="${stageForm}">
+        <form method="post" th:action="${id == null} ? @{/admin/stages/new} : @{/admin/stages/{id}/edit(id=${id})}" th:object="${stageForm}">
             <div class="row g-3 mt-1">
                 <div class="col-md-6">
                     <label class="form-label" for="etudiantId">Étudiant</label>
@@ -58,7 +58,7 @@
                     <div class="invalid-feedback" th:errors="*{description}"></div>
                 </div>
             </div>
-            <button class="btn action mt-4 me-3" th:disabled="${etudiants.isEmpty() or entreprises.isEmpty()}">Créer le stage</button>
+            <button class="btn action mt-4 me-3" th:disabled="${etudiants.isEmpty() or entreprises.isEmpty()}" th:text="${id == null ? 'Créer le stage' : 'Enregistrer'}"></button>
             <a class="d-inline-block mt-4" th:href="@{/admin/stages}">Annuler</a>
         </form>
     </article>

@@ -20,6 +20,26 @@
         <p class="my-3" th:text="|Du ${#temporals.format(stage.infos.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(stage.infos.dateFin, 'dd/MM/yyyy')}|"></p>
         <p class="mb-0 text-secondary" style="white-space: pre-line" th:text="${#strings.isEmpty(stage.infos.description) ? 'Description non renseignée' : stage.infos.description}"></p>
     </article>
+    <div th:unless="${maquette}" class="d-flex flex-wrap gap-3 align-items-center">
+        <a class="btn action" th:href="@{/admin/stages/{id}/edit(id=${stage.id})}">Modifier le stage</a>
+        <form th:if="${stage.statut == 'TERMINE'}" method="post" th:action="@{/admin/stages/{id}/statut(id=${stage.id})}">
+            <button class="btn action" name="statut" value="VALIDE">Valider le stage</button>
+        </form>
+        <details th:if="${stage.statut == 'EN_COURS' or stage.statut == 'EN_ATTENTE'}">
+            <summary>Annuler le stage</summary>
+            <form method="post" th:action="@{/admin/stages/{id}/statut(id=${stage.id})}">
+                <button class="btn btn-warning mt-2" name="statut" value="ANNULE">Confirmer l’annulation</button>
+            </form>
+        </details>
+        <details>
+            <summary class="text-danger">Supprimer le stage</summary>
+            <form method="post" th:action="@{/admin/stages/{id}/delete(id=${stage.id})}">
+                <p>Cette suppression définitive inclut toutes les étapes, réunions, observations, avancées et livrables.</p>
+                <label><input type="checkbox" name="confirmer" value="true" required> Je confirme la suppression du dossier.</label>
+                <button class="btn btn-danger">Supprimer définitivement</button>
+            </form>
+        </details>
+    </div>
     <div class="charts">
         <article>
             <h2>Encadrement</h2>

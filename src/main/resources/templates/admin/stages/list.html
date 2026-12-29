@@ -2,6 +2,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Stages', ~{::section})}">
 <body>
 <section class="dashboard students">
+    <div th:if="${succes}" role="status" class="alert alert-success" th:text="${succes}"></div>
     <div class="dash-heading">
         <a th:href="@{/admin}">← Tableau de bord</a>
         <span class="demo" th:if="${maquette}">Maquette · Données de session</span>

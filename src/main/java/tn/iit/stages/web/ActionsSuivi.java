@@ -18,11 +18,12 @@ import tn.iit.stages.web.form.*;
 @Transactional
 class ActionsSuivi {
     private final StageRepository stages;
+    private final AccesMvc acces;
 
     private Stage dossier(long id, Role role) {
         var s = stages.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         Utilisateur u = role == Role.ETUDIANT ? s.getEtudiant() : s.getEtudiant().getEncadrant();
-        if (u == null || !u.isActif() || !u.getEmail().equals(AccesMvc.exiger(role.name())))
+        if (u == null || !u.isActif() || !u.getId().equals(acces.verifier(role, null)))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if (s.getStatut() != StatutStage.EN_COURS)
             throw new ResponseStatusException(HttpStatus.CONFLICT);

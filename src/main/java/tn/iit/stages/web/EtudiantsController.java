@@ -18,7 +18,7 @@ public class EtudiantsController {
     private static final String LISTE = "redirect:/admin/etudiants";
 
     @org.springframework.web.bind.annotation.ModelAttribute
-    void verifierAcces() { AccesMvc.exiger("ADMIN"); }
+    void verifierAcces() { annuaire.verifierAdmin(); }
 
     private final Annuaire annuaire;
 
@@ -55,8 +55,13 @@ public class EtudiantsController {
 
     @PostMapping({"/new", "/{id}/edit"})
     String sauvegarder(@PathVariable(required = false) Long id, @Valid @ModelAttribute EtudiantForm etudiantForm,
-                       BindingResult erreurs, Model model, RedirectAttributes flash) {
-        if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, erreurs);
+                       BindingResult erreurs, @RequestParam(defaultValue = "") String motDePasse,
+                       Model model, RedirectAttributes flash) {
+        if (id == null && (motDePasse.isBlank() || motDePasse.length() < 8
+                || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
+            erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
+        }
+        if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, motDePasse, erreurs);
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/etudiants/form";

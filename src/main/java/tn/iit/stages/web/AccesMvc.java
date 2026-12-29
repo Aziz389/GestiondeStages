@@ -1,18 +1,26 @@
 package tn.iit.stages.web;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+import tn.iit.stages.entity.Role;
+import tn.iit.stages.exception.AccesRefuseException;
+import tn.iit.stages.service.UtilisateurCourantService;
 
-final class AccesMvc {
-    private AccesMvc() {}
+@Component
+@RequiredArgsConstructor
+class AccesMvc {
+    private final UtilisateurCourantService courant;
 
-    static String exiger(String role) {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities().stream()
-                .noneMatch(a -> ("ROLE_" + role).equals(a.getAuthority()))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    long verifier(Role role, Long id) {
+        try {
+            var compte = courant.getUtilisateurCourant();
+            if (compte.getRole() == role && (id == null || id.equals(compte.getId())))
+                return compte.getId();
+        } catch (AccesRefuseException ex) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, null, ex);
         }
-        return auth.getName();
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 }

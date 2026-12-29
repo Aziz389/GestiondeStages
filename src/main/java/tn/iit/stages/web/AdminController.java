@@ -20,7 +20,7 @@ public class AdminController {
         "VALIDE", "Validé", "ANNULE", "Annulé");
 
     @org.springframework.web.bind.annotation.ModelAttribute
-    void verifierAcces() { AccesMvc.exiger("ADMIN"); }
+    void verifierAcces() { annuaire.verifierAdmin(); }
 
     private final Annuaire annuaire;
 

@@ -17,7 +17,7 @@ import tn.iit.stages.web.form.EnseignantForm;
 public class EnseignantsController {
     private static final String LISTE = "redirect:/admin/enseignants";
     @org.springframework.web.bind.annotation.ModelAttribute
-    void verifierAcces() { AccesMvc.exiger("ADMIN"); }
+    void verifierAcces() { annuaire.verifierAdmin(); }
 
     private final Annuaire annuaire;
 
@@ -54,8 +54,13 @@ public class EnseignantsController {
 
     @PostMapping({"/new", "/{id}/edit"})
     String enregistrer(@PathVariable(required = false) Long id, @Valid @ModelAttribute EnseignantForm enseignantForm,
-                       BindingResult erreurs, Model model, RedirectAttributes flash) {
-        if (!erreurs.hasErrors() && !annuaire.sauverEnseignant(id, enseignantForm)) {
+                       BindingResult erreurs, @RequestParam(defaultValue = "") String motDePasse,
+                       Model model, RedirectAttributes flash) {
+        if (id == null && (motDePasse.isBlank() || motDePasse.length() < 8
+                || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
+            erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
+        }
+        if (!erreurs.hasErrors() && !annuaire.sauverEnseignant(id, enseignantForm, motDePasse)) {
             erreurs.rejectValue("email", "doublon", "Cette adresse est déjà utilisée.");
         }
         if (erreurs.hasErrors()) {
