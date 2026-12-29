@@ -13,7 +13,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tn.iit.stages.entity.*;
 import tn.iit.stages.exception.*;
-import tn.iit.stages.repository.StageRepository;
 import tn.iit.stages.service.*;
 
 import static org.hamcrest.Matchers.containsString;
@@ -28,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class TestServicesSsr {
     @Autowired MockMvc mvc;
-    @Autowired StageRepository depot;
+    @Autowired jakarta.persistence.EntityManager em;
     @MockitoBean UtilisateurCourantService courant;
     @MockitoBean EtudiantService etudiants;
     @MockitoBean EnseignantService enseignants;
@@ -158,13 +157,13 @@ class TestServicesSsr {
     @Test
     void refusDuServiceSansNouvelleTentative() throws Exception {
         var auth = user("admin").roles("ADMIN");
-        long avant = depot.count();
+        long avant = em.createQuery("select count(s) from Stage s", Long.class).getSingleResult();
         when(stages.create(any(),eq(3L),eq(4L))).thenThrow(new RegleMetierException("Étudiant indisponible"));
         mvc.perform(post("/admin/stages/new").with(auth).with(csrf()).param("etudiantId","3")
             .param("entrepriseId","4").param("sujet","Sujet").param("dateDebut","2027-01-01")
             .param("dateFin","2027-04-01")).andExpect(status().isConflict())
             .andExpect(content().string(containsString("Étudiant indisponible")));
-        assertEquals(avant,depot.count());
+        assertEquals(avant,em.createQuery("select count(s) from Stage s", Long.class).getSingleResult());
         when(stages.findById(99L)).thenThrow(new RessourceIntrouvableException("Absent"));
         mvc.perform(get("/admin/stages/99").with(auth)).andExpect(status().isNotFound());
         when(stages.findById(7L)).thenThrow(new AccesRefuseException("Interdit"));

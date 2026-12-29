@@ -60,9 +60,7 @@ public class EnseignantsController {
                 || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
             erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
         }
-        if (!erreurs.hasErrors() && !annuaire.sauverEnseignant(id, enseignantForm, motDePasse)) {
-            erreurs.rejectValue("email", "doublon", "Cette adresse est déjà utilisée.");
-        }
+        if (!erreurs.hasErrors()) annuaire.sauverEnseignant(id, enseignantForm, motDePasse);
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/enseignants/form";

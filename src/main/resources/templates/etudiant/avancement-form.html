@@ -2,11 +2,11 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Déclarer un avancement', ~{::section})}">
 <body>
 <section class="dashboard students">
-    <a th:href="@{/etudiant(etudiantId=${etudiant.id})}">← Mon stage</a>
+    <a th:href="@{/etudiant}">← Mon stage</a>
     <article class="student-card">
         <p class="eyebrow" th:text="|${etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
         <h1>Déclarer un avancement</h1>
-        <form class="mt-4" method="post" th:object="${avancementForm}" th:action="@{/etudiant/avancements/new(etudiantId=${etudiant.id})}">
+        <form class="mt-4" method="post" th:object="${avancementForm}" th:action="@{/etudiant/avancements/new}">
             <label class="form-label" for="pourcentage">Avancement global du stage (%)</label>
             <input class="form-control" type="number" th:field="*{pourcentage}" th:min="${suivi.pourcentage}" max="100" th:errorclass="is-invalid" required>
             <div class="invalid-feedback" th:errors="*{pourcentage}"></div>

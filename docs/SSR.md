@@ -30,8 +30,8 @@ Le formulaire de connexion envoie `username` (adresse électronique) et `passwor
 
 ## Intégration des services métier
 
-ServicesSsr reçoit les neuf interfaces métier par injection optionnelle. Chaque implémentation Spring est utilisée dès le démarrage où elle est disponible. Annuaire et ActionsSuivi conservent les opérations JPA existantes pour les contrats absents. Une exception métier ne relance jamais une écriture en JPA. ErreursMvc traduit les exceptions en réponses HTML 403, 404 ou 409.
+ServicesSsr regroupe les neuf services métier obligatoires. Annuaire prépare les données pour les vues et ActionsSuivi transmet les opérations aux services. Les pages ne consultent aucun repository. Les services assurent la persistance, les contrôles métier et le hachage des mots de passe.
 
-Les contrôleurs vérifient le compte connecté avec UtilisateurCourantService. Les formulaires utilisent la position affichée de chaque étape. ActionsSuivi retrouve son identifiant en base après tri par ordre avant de le transmettre au service. À la création d’un compte, le service reçoit le mot de passe initial à hacher. En son absence uniquement, Annuaire utilise le PasswordEncoder du projet.
+Les liens et redirections des espaces personnels utilisent la session, sans identifiant de profil dans l’URL. AccesMvc vérifie le rôle et refuse un identifiant contradictoire fourni manuellement. Le formulaire d’affectation de l’administration conserve le choix de l’encadrant.
 
-TestServicesSsr vérifie les appels aux interfaces avec Mockito. TestParcoursMvc exerce les implémentations réellement présentes et les accès JPA sur H2. Après chaque livraison de services, relancer les deux suites et vérifier le parcours complet sur une base isolée avant de retirer le code JPA correspondant.
+TestServicesSsr vérifie les appels avec Mockito. TestParcoursMvc exerce les services réels sur H2. Lancer la suite avec .\mvnw.cmd test sous Windows.

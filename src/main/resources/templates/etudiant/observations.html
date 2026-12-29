@@ -2,7 +2,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Réunions et observations', ~{::section})}">
 <body>
 <section class="dashboard students">
-    <a th:href="@{/etudiant(etudiantId=${etudiant.id})}">← Mon stage</a>
+    <a th:href="@{/etudiant}">← Mon stage</a>
     <div><p class="eyebrow" th:text="${etudiant.nomComplet()}"></p><h1>Réunions et observations</h1></div>
     <div class="charts">
         <article><h2>Mes réunions</h2>

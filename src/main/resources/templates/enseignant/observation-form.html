@@ -2,12 +2,12 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Nouveau message', ~{::section})}">
 <body>
 <section class="dashboard students">
-    <a th:href="@{/enseignant/stages/{id}(id=${stage.id},enseignantId=${prof.id})}">← Retour au dossier</a>
+    <a th:href="@{/enseignant/stages/{id}(id=${stage.id})}">← Retour au dossier</a>
     <article class="student-card">
         <p class="eyebrow" th:text="|${stage.etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
         <h1>Ajouter un message</h1>
         <form method="post" class="mt-4" th:object="${observationForm}"
-              th:action="@{/enseignant/stages/{id}/observations/new(id=${stage.id},enseignantId=${prof.id})}">
+              th:action="@{/enseignant/stages/{id}/observations/new(id=${stage.id})}">
             <label class="form-label" for="type">Type de message</label>
             <select class="form-select" th:field="*{type}" required th:errorclass="is-invalid">
                 <option value="OBSERVATION">Observation</option>

@@ -55,9 +55,7 @@ public class EntreprisesController {
     @PostMapping({"/new", "/{id}/edit"})
     String enregistrer(@PathVariable(required = false) Long id, @Valid @ModelAttribute EntrepriseForm entrepriseForm,
                        BindingResult erreurs, Model model, RedirectAttributes flash) {
-        if (!erreurs.hasErrors() && !annuaire.sauverEntreprise(id, entrepriseForm)) {
-            erreurs.rejectValue("nom", "doublon", "Ce nom existe déjà.");
-        }
+        if (!erreurs.hasErrors()) annuaire.sauverEntreprise(id, entrepriseForm);
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/entreprises/form";

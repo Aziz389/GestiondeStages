@@ -104,12 +104,8 @@ public class StagesController {
         }
         if (!erreurs.hasErrors()) {
             long id = annuaire.creerStage(stageForm);
-            if (id > 0) {
-                flash.addFlashAttribute("succes", "Stage créé avec ses quatre étapes.");
-                return "redirect:/admin/stages/" + id;
-            }
-            if (id == -1) erreurs.rejectValue("etudiantId", "indisponible", "Cet étudiant est indisponible ou a déjà un stage.");
-            else erreurs.rejectValue("entrepriseId", "introuvable", "Cette entreprise est introuvable.");
+            flash.addFlashAttribute("succes", "Stage créé avec ses quatre étapes.");
+            return "redirect:/admin/stages/" + id;
         }
         return formulaire(stageForm, model);
     }

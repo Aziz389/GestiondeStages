@@ -22,12 +22,13 @@ public class EspaceEtudiantController {
         var fiche = annuaire.etudiantConnecte(etudiantId);
         model.addAttribute("maquette", false);
         model.addAttribute("etudiant", fiche);
-        annuaire.stageEtudiant(fiche.id()).ifPresent(s -> {
+        var s = annuaire.stageEtudiant(fiche.id());
+        if (s != null) {
             model.addAttribute("stage", s);
             model.addAttribute("statut", AdminController.LIBELLES.get(s.statut()));
             model.addAttribute("modifiable", "EN_COURS".equals(s.statut()));
             model.addAttribute("suivi", annuaire.suivi(s.id()));
-        });
+        }
     }
 
     @GetMapping
@@ -43,8 +44,6 @@ public class EspaceEtudiantController {
     }
 
     private String retour(Model model, RedirectAttributes flash, String message) {
-        var fiche = (Annuaire.Fiche) model.getAttribute("etudiant");
-        flash.addAttribute("etudiantId", fiche.id());
         flash.addFlashAttribute("succes", message);
         return "redirect:/etudiant";
     }

@@ -2,11 +2,11 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Déposer un livrable', ~{::section})}">
 <body>
 <section class="dashboard students">
-    <a th:href="@{/etudiant(etudiantId=${etudiant.id})}">← Mon stage</a>
+    <a th:href="@{/etudiant}">← Mon stage</a>
     <article class="student-card">
         <p class="eyebrow" th:text="|${etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
         <h1>Déposer un livrable</h1>
-        <form class="mt-4" method="post" th:object="${livrableForm}" th:action="@{/etudiant/livrables/new(etudiantId=${etudiant.id})}">
+        <form class="mt-4" method="post" th:object="${livrableForm}" th:action="@{/etudiant/livrables/new}">
             <label class="form-label" for="titre">Titre du livrable</label>
             <input class="form-control" th:field="*{titre}" th:errorclass="is-invalid" maxlength="150" required>
             <div class="invalid-feedback" th:errors="*{titre}"></div>
