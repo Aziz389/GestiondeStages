@@ -15,6 +15,7 @@ box "Spring Boot" #F3F7EE
   participant "Acces" as X
   participant "SuiviMapper" as M
   participant "SuiviEtudiantService" as S
+  participant "StageRepository" as SR
   participant "AvancementRepository" as R
   participant "GestionErreursApi" as G
 end box
@@ -43,13 +44,14 @@ else données valides
   M --> C : Avancement
   C -> S : declarerAvancement(etudiantId, avancement, etapeId)
   activate S
-  S -> R : lit le dernier avancement du stage
-  activate R
-  R -> DB : SELECT
-  DB --> R
-  R --> S : dernier avancement
-  deactivate R
-  alt le pourcentage baisse (règle métier 7)
+  S -> SR : findByEtudiantId(etudiantId)
+  activate SR
+  SR -> DB : SELECT
+  DB --> SR
+  SR --> S : Stage (et ses avancements)
+  deactivate SR
+  S -> S : vérifie que le stage est en cours\net compare avec le dernier pourcentage
+  alt stage pas en cours, ou pourcentage en baisse (règle métier 7)
     S -> G : RegleMetierException
     activate G
     G --> A : 409 ErreurDTO (REGLE_METIER)
