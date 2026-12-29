@@ -17,12 +17,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 import tn.iit.stages.dto.ErreurDTO;
+import tn.iit.stages.exception.AccesRefuseException;
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
+import tn.iit.stages.exception.RessourceIntrouvableException;
 
 /**
  * Transforme les exceptions des contrôleurs REST en ErreurDTO.
  * Limité au paquetage api : les pages Thymeleaf gardent leurs propres pages d'erreur.
- *
- * À compléter avec les exceptions métier (404, 409, 403) quand l'issue #2 sera fusionnée.
  */
 @RestControllerAdvice(basePackages = "tn.iit.stages.api")
 public class GestionErreursApi {
@@ -65,6 +67,28 @@ public class GestionErreursApi {
     public ResponseEntity<ErreurDTO> parametreManquant(MissingServletRequestParameterException exception) {
         return reponse(HttpStatus.BAD_REQUEST, "PARAMETRE_MANQUANT",
                 "Le paramètre « " + exception.getParameterName() + " » est obligatoire", Map.of());
+    }
+
+    // Exceptions métier : le message écrit par le service est montré à l'utilisateur.
+
+    @ExceptionHandler(RessourceIntrouvableException.class)
+    public ResponseEntity<ErreurDTO> introuvable(RessourceIntrouvableException exception) {
+        return reponse(HttpStatus.NOT_FOUND, "RESSOURCE_INTROUVABLE", exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(RegleMetierException.class)
+    public ResponseEntity<ErreurDTO> regleMetier(RegleMetierException exception) {
+        return reponse(HttpStatus.CONFLICT, "REGLE_METIER", exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(DoublonException.class)
+    public ResponseEntity<ErreurDTO> doublon(DoublonException exception) {
+        return reponse(HttpStatus.CONFLICT, "DOUBLON", exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(AccesRefuseException.class)
+    public ResponseEntity<ErreurDTO> accesRefuse(AccesRefuseException exception) {
+        return reponse(HttpStatus.FORBIDDEN, "ACCES_REFUSE", exception.getMessage(), Map.of());
     }
 
     private static ResponseEntity<ErreurDTO> reponse(

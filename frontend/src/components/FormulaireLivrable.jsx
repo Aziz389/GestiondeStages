@@ -4,22 +4,19 @@ import { deposerLivrable } from '../api/index.js'
 const VIDE = { titre: '', lien: '', description: '', etapeId: '' }
 
 // Même fonctionnement que FormulaireAvancement.
-export default function FormulaireLivrable({ etapes, onAjout }) {
+export default function FormulaireLivrable({ etapes, onAjout, onFermer }) {
   const [valeurs, setValeurs] = useState(VIDE)
   const [erreur, setErreur] = useState(null)
-  const [succes, setSucces] = useState(false)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
 
   function modifier(evenement) {
     const { name, value } = evenement.target
     setValeurs({ ...valeurs, [name]: value })
-    setSucces(false)
   }
 
   async function envoyer(evenement) {
     evenement.preventDefault()
     setErreur(null)
-    setSucces(false)
     setEnvoiEnCours(true)
     try {
       const nouveau = await deposerLivrable({
@@ -27,8 +24,6 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
         etapeId: valeurs.etapeId ? Number(valeurs.etapeId) : null,
       })
       onAjout(nouveau)
-      setValeurs(VIDE)
-      setSucces(true)
     } catch (e) {
       setErreur(e)
     } finally {
@@ -43,17 +38,13 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
           {erreur.message}
         </p>
       )}
-      {succes && (
-        <p className="message message-succes" role="status">
-          Livrable déposé.
-        </p>
-      )}
 
       <div className="champs-ligne">
         <div className="champ">
           <label htmlFor="titre">Nom du document</label>
           <input
             id="titre"
+            autoFocus
             name="titre"
             maxLength={255}
             required
@@ -111,9 +102,14 @@ export default function FormulaireLivrable({ etapes, onAjout }) {
         />
       </div>
 
-      <button type="submit" disabled={envoiEnCours}>
-        {envoiEnCours ? 'Envoi…' : 'Déposer le livrable'}
-      </button>
+      <div className="boutons">
+        <button type="submit" disabled={envoiEnCours}>
+          {envoiEnCours ? 'Envoi…' : 'Déposer le livrable'}
+        </button>
+        <button type="button" className="bouton-secondaire" onClick={onFermer}>
+          Fermer
+        </button>
+      </div>
     </form>
   )
 }

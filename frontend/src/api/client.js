@@ -1,5 +1,12 @@
 import { ErreurApi } from './erreurApi.js'
 
+let quandSessionExpiree = () => {}
+
+// App indique ici quoi faire quand l'API répond « pas connecté » : revenir à la connexion.
+export function surSessionExpiree(action) {
+  quandSessionExpiree = action
+}
+
 // Seul endroit du front qui utilise fetch. Renvoie le JSON de la réponse,
 // ou lève une ErreurApi : les écrans traitent toutes les erreurs de la même façon.
 export async function appeler(methode, url, corps) {
@@ -17,7 +24,11 @@ export async function appeler(methode, url, corps) {
   }
 
   // fetch ne lève pas d'erreur pour un 404 ou un 409 : il faut vérifier « ok ».
-  if (!reponse.ok) throw await lireErreur(reponse)
+  if (!reponse.ok) {
+    const erreur = await lireErreur(reponse)
+    if (erreur.erreur === 'NON_CONNECTE') quandSessionExpiree()
+    throw erreur
+  }
   return reponse.status === 204 ? null : reponse.json()
 }
 

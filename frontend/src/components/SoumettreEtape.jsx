@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { soumettreEtape } from '../api/index.js'
 
 // Bouton de l'étudiant, sous une étape pas encore soumise ou rejetée.
-// « principale » : bouton plein pour la prochaine étape, discret pour les suivantes.
+// « principale » : bouton plein pour l'étape à faire maintenant, discret pour les autres.
+// On demande une confirmation, car l'étudiant ne peut pas annuler une soumission.
 export default function SoumettreEtape({ etape, principale, onSoumission }) {
+  const [confirmation, setConfirmation] = useState(false)
   const [erreur, setErreur] = useState(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
 
@@ -19,21 +21,43 @@ export default function SoumettreEtape({ etape, principale, onSoumission }) {
     }
   }
 
+  if (!confirmation) {
+    return (
+      <div className="decision">
+        <button
+          type="button"
+          className={principale ? undefined : 'bouton-secondaire'}
+          onClick={() => setConfirmation(true)}
+        >
+          {etape.statut === 'REJETEE' ? 'Soumettre à nouveau' : 'Soumettre l’étape'}
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <div className="decision">
+    <div className="decision confirmation">
       {erreur && (
         <p className="message message-erreur" role="alert">
           {erreur.message}
         </p>
       )}
-      <button
-        type="button"
-        className={principale ? undefined : 'bouton-secondaire'}
-        disabled={envoiEnCours}
-        onClick={soumettre}
-      >
-        {etape.statut === 'REJETEE' ? 'Soumettre à nouveau' : 'Soumettre l’étape'}
-      </button>
+      <p>
+        <strong>Envoyer « {etape.titre} » à votre encadrant ?</strong> Vous ne pourrez pas annuler.
+      </p>
+      <div className="boutons">
+        <button type="button" autoFocus disabled={envoiEnCours} onClick={soumettre}>
+          {envoiEnCours ? 'Envoi…' : 'Oui, envoyer'}
+        </button>
+        <button
+          type="button"
+          className="bouton-secondaire"
+          disabled={envoiEnCours}
+          onClick={() => setConfirmation(false)}
+        >
+          Pas maintenant
+        </button>
+      </div>
     </div>
   )
 }

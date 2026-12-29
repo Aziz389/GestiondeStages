@@ -33,7 +33,12 @@ export default function MonStage() {
   if (erreur) return <p role="alert">Impossible de charger le stage : {erreur}</p>
   if (!stage) return <p>Chargement…</p>
 
-  const prochaine = stage.etapes.find((e) => A_SOUMETTRE.includes(e.statut))
+  // Même ordre que ProchaineAction : corriger d'abord, sinon attendre la réponse de
+  // l'encadrant, sinon faire l'étape suivante. Le bouton plein suit donc le bandeau.
+  const enAttente = stage.etapes.some((e) => e.statut === 'SOUMISE')
+  const prochaine =
+    stage.etapes.find((e) => e.statut === 'REJETEE') ??
+    (enAttente ? null : stage.etapes.find((e) => A_SOUMETTRE.includes(e.statut)))
 
   return (
     <>
