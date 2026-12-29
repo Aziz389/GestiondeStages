@@ -27,4 +27,11 @@ Le formulaire de connexion envoie `username` (adresse électronique) et `passwor
 - Le propriétaire d’un stage reste fixe. Le démarrage nécessite un encadrant. Un stage en attente ou en cours peut être annulé. Après les quatre étapes validées, le stage est terminé et l’administration peut le valider.
 - La suppression confirmée efface le suivi du stage. Utiliser uniquement des dossiers fictifs pour les essais.
 - Exécuter `./mvnw test` sur H2. Les tests de connexion et de parcours SSR se trouvent dans le paquet web des tests.
-- Annuaire et ActionsSuivi utilisent les repositories pour les opérations dont les interfaces de service ne disposent pas encore d’une implémentation sur cette branche. Conserver les contrôles de propriété et de statut lors de leur migration.
+
+## Intégration des services métier
+
+ServicesSsr reçoit les neuf interfaces métier par injection optionnelle. Chaque implémentation Spring est utilisée dès le démarrage où elle est disponible. Annuaire et ActionsSuivi conservent les opérations JPA existantes pour les contrats absents. Une exception métier ne relance jamais une écriture en JPA. ErreursMvc traduit les exceptions en réponses HTML 403, 404 ou 409.
+
+Les contrôleurs vérifient le compte connecté avec UtilisateurCourantService. Les formulaires utilisent la position affichée de chaque étape. ActionsSuivi retrouve son identifiant en base après tri par ordre avant de le transmettre au service. À la création d’un compte, le service reçoit le mot de passe initial à hacher. En son absence uniquement, Annuaire utilise le PasswordEncoder du projet.
+
+TestServicesSsr vérifie les appels aux interfaces avec Mockito. TestParcoursMvc exerce les implémentations réellement présentes et les accès JPA sur H2. Après chaque livraison de services, relancer les deux suites et vérifier le parcours complet sur une base isolée avant de retirer le code JPA correspondant.

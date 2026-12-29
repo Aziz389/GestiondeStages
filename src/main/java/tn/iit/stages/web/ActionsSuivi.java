@@ -19,9 +19,11 @@ import tn.iit.stages.web.form.*;
 class ActionsSuivi {
     private final StageRepository stages;
     private final AccesMvc acces;
+    private final ServicesSsr services;
 
     private Stage dossier(long id, Role role) {
-        var s = stages.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var s = services.stages().map(service -> service.findById(id)).orElseGet(() ->
+                stages.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
         Utilisateur u = role == Role.ETUDIANT ? s.getEtudiant() : s.getEtudiant().getEncadrant();
         if (u == null || !u.isActif() || !u.getId().equals(acces.verifier(role, null)))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
@@ -31,24 +33,30 @@ class ActionsSuivi {
     }
 
     private List<EtapeStage> etapes(Stage s) {
-        return s.getEtapes().stream().sorted(Comparator.comparingInt(EtapeStage::getOrdre)).toList();
+        return services.etapes(s).stream().sorted(Comparator.comparingInt(EtapeStage::getOrdre)).toList();
     }
 
     // Les formulaires SSR utilisent la position de l'étape à partir de 1.
     private EtapeStage etape(Stage s, Integer ordre) {
         if (ordre == null) return null;
-        if (ordre < 1 || ordre > s.getEtapes().size()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        return etapes(s).get(ordre - 1);
+        var liste = etapes(s);
+        if (ordre < 1 || ordre > liste.size()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return liste.get(ordre - 1);
     }
 
     boolean declarer(long id, AvancementForm f) {
         var s = dossier(id, Role.ETUDIANT);
-        if (s.getAvancements().stream().anyMatch(a -> a.getPourcentage() > f.pourcentage())) return false;
         var a = new Avancement();
         a.setPourcentage(f.pourcentage());
         a.setDescription(f.description());
         a.setEtape(etape(s, f.etapeId()));
-        s.ajouterAvancement(a);
+        if (services.suivi().isPresent()) {
+            services.suivi().get().declarerAvancement(s.getEtudiant().getId(), a,
+                    a.getEtape() == null ? null : a.getEtape().getId());
+        } else {
+            if (s.getAvancements().stream().anyMatch(v -> v.getPourcentage() > f.pourcentage())) return false;
+            s.ajouterAvancement(a);
+        }
         return true;
     }
 
@@ -59,7 +67,8 @@ class ActionsSuivi {
         l.setLien(f.lien());
         l.setDescription(f.description());
         l.setEtape(etape(s, f.etapeId()));
-        s.ajouterLivrable(l);
+        services.suivi().ifPresentOrElse(service -> service.deposerLivrable(s.getEtudiant().getId(), l,
+                l.getEtape() == null ? null : l.getEtape().getId()), () -> s.ajouterLivrable(l));
     }
 
     private boolean accessible(List<EtapeStage> liste, int index) {
@@ -68,11 +77,13 @@ class ActionsSuivi {
     }
 
     boolean soumettre(long id, int ordre) {
-        var liste = etapes(dossier(id, Role.ETUDIANT));
+        var s = dossier(id, Role.ETUDIANT);
+        var liste = etapes(s);
         if (!accessible(liste, ordre - 1)) return false;
         var e = liste.get(ordre - 1);
         if (!Set.of(StatutEtape.A_FAIRE, StatutEtape.REJETEE, StatutEtape.EN_COURS).contains(e.getStatut())) return false;
-        e.setStatut(StatutEtape.SOUMISE);
+        services.etapes().ifPresentOrElse(service -> service.soumettre(e.getId(), s.getEtudiant().getId()),
+                () -> e.setStatut(StatutEtape.SOUMISE));
         return true;
     }
 
@@ -83,6 +94,13 @@ class ActionsSuivi {
                 || !Set.of("valider", "rejeter").contains(decision) || commentaire.length() > 1000) return false;
         var e = liste.get(index);
         boolean valide = decision.equals("valider");
+        if (services.etapes().isPresent()) {
+            var service = services.etapes().get();
+            var profId = s.getEtudiant().getEncadrant().getId();
+            if (valide) service.valider(e.getId(), profId, commentaire);
+            else service.rejeter(e.getId(), profId, commentaire);
+            return true;
+        }
         e.setStatut(valide ? StatutEtape.VALIDEE : StatutEtape.REJETEE);
         e.setDateValidation(valide ? LocalDate.now() : null);
         e.setCommentaireValidation(commentaire);
@@ -91,7 +109,7 @@ class ActionsSuivi {
     }
 
     private Reunion planifiee(Stage s, long rid) {
-        var r = s.getReunions().stream().filter(a -> a.getId() == rid).findFirst()
+        var r = services.reunions(s).stream().filter(a -> a.getId() == rid).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (r.getStatut() != StatutReunion.PLANIFIEE) throw new ResponseStatusException(HttpStatus.CONFLICT);
         return r;
@@ -99,15 +117,29 @@ class ActionsSuivi {
 
     void enregistrer(long id, Long rid, ReunionForm f) {
         var s = dossier(id, Role.ENSEIGNANT);
-        var r = rid == null ? new Reunion() : planifiee(s, rid);
+        var precedente = rid == null ? null : planifiee(s, rid);
+        var r = precedente == null || services.reunions().isPresent() ? new Reunion() : precedente;
         r.setDateHeure(f.dateHeure());
         r.setLieu(f.lieu());
         r.setOrdreDuJour(f.ordreDuJour());
-        if (rid == null) s.ajouterReunion(r);
+        if (services.reunions().isPresent()) {
+            var service = services.reunions().get();
+            var profId = s.getEtudiant().getEncadrant().getId();
+            if (rid == null) service.planifier(id, profId, r);
+            else service.update(rid, profId, r);
+        } else if (rid == null) s.ajouterReunion(r);
     }
 
     void cloturer(long id, long rid, String bilan) {
-        var r = planifiee(dossier(id, Role.ENSEIGNANT), rid);
+        var s = dossier(id, Role.ENSEIGNANT);
+        var r = planifiee(s, rid);
+        if (services.reunions().isPresent()) {
+            var service = services.reunions().get();
+            var profId = s.getEtudiant().getEncadrant().getId();
+            if (bilan == null) service.annuler(rid, profId);
+            else service.marquerEffectuee(rid, profId, bilan);
+            return;
+        }
         r.setStatut(bilan == null ? StatutReunion.ANNULEE : StatutReunion.EFFECTUEE);
         r.setCompteRendu(bilan);
     }
@@ -116,14 +148,15 @@ class ActionsSuivi {
         var s = dossier(id, Role.ENSEIGNANT);
         var n = new Observation();
         if (f.reunionId() != null) {
-            var r = s.getReunions().stream().filter(a -> a.getId().equals(f.reunionId())).findFirst();
+            var r = services.reunions(s).stream().filter(a -> a.getId().equals(f.reunionId())).findFirst();
             if (r.isEmpty()) return false;
             n.setReunion(r.get());
         }
         n.setAuteur(s.getEtudiant().getEncadrant());
         n.setType(TypeObservation.valueOf(f.type()));
         n.setContenu(f.contenu());
-        s.ajouterObservation(n);
+        services.observations().ifPresentOrElse(service ->
+                service.ajouter(id, n.getAuteur().getId(), n, f.reunionId()), () -> s.ajouterObservation(n));
         return true;
     }
 }
