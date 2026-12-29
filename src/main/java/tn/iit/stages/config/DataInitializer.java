@@ -3,10 +3,8 @@ package tn.iit.stages.config;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,7 +56,7 @@ public class DataInitializer implements CommandLineRunner {
     private final EtudiantRepository etudiants;
     private final EntrepriseRepository entreprises;
     private final StageRepository stages;
-    private final ObjectProvider<PasswordEncoder> encodeurs;
+    private final PasswordEncoder encodeur;
 
     @Override
     @Transactional
@@ -66,9 +64,6 @@ public class DataInitializer implements CommandLineRunner {
         if (utilisateurs.count() > 0) {
             return;
         }
-
-        // Le bean d'Aziz est utilisé dès qu'il existe ; sinon BCrypt directement.
-        PasswordEncoder encodeur = encodeurs.getIfAvailable(BCryptPasswordEncoder::new);
 
         admins.save(compte(new Admin(), "Sonia", "Trabelsi", Role.ADMIN, "admin",
                 encodeur.encode(MOT_DE_PASSE_ADMIN)));

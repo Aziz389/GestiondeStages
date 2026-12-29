@@ -4,10 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import tn.iit.stages.config.DataInitializer;
 import tn.iit.stages.entity.EtapeStage;
@@ -52,15 +50,13 @@ class DataInitializerTest extends RepositoryTestBase {
     @Autowired
     private ObservationRepository observations;
 
-    @Autowired
-    private ObjectProvider<PasswordEncoder> encodeurs;
-
     private DataInitializer initialiseur;
 
     @BeforeEach
     void inserer() {
-        initialiseur = new DataInitializer(
-                utilisateurs, admins, enseignants, etudiants, entreprises, stages, encodeurs);
+        // @DataJpaTest ne charge pas SecurityConfig : on fournit le même encodeur.
+        initialiseur = new DataInitializer(utilisateurs, admins, enseignants, etudiants, entreprises, stages,
+                new BCryptPasswordEncoder());
         initialiseur.run();
         em.flush();
         em.clear();
