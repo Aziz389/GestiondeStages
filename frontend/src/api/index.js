@@ -12,6 +12,7 @@ export { surSessionExpiree } from './client.js'
 export const {
   AIDE_CONNEXION,
   connecter,
+  deconnecter,
   getMoi,
   getMonStage,
   getStage,

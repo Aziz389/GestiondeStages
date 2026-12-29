@@ -82,6 +82,23 @@ test('une session expirée prévient l’application, pas un mauvais mot de pass
   assert.equal(await reelle.getMoi(), null)
 })
 
+test('la déconnexion réussit aussi si la session était déjà fermée, pas si le serveur est arrêté', async () => {
+  const appel = {}
+  globalThis.fetch = async (url, options) => {
+    Object.assign(appel, { url, ...options })
+    return new Response(null, { status: 204 })
+  }
+  await reelle.deconnecter()
+  assert.equal(appel.method, 'POST')
+  assert.equal(appel.url, '/api/auth/logout')
+
+  simuler('{"erreur": "NON_CONNECTE", "message": "Vous devez être connecté"}', 401)
+  await reelle.deconnecter()
+
+  simuler('<html>Bad Gateway</html>', 502)
+  await assert.rejects(reelle.deconnecter(), { erreur: 'SERVEUR_INDISPONIBLE' })
+})
+
 test('les versions fictive et réelle ont les mêmes fonctions', () => {
   assert.deepEqual(Object.keys(reelle).sort(), Object.keys(fictive).sort())
 })

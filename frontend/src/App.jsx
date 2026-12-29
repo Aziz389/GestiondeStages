@@ -37,7 +37,7 @@ export default function App() {
   if (utilisateur === null) return <Connexion onConnexion={setUtilisateur} />
 
   const cadre = (liens) => (
-    <Espace liens={liens} utilisateur={utilisateur} onChangerCompte={() => setUtilisateur(null)} />
+    <Espace liens={liens} utilisateur={utilisateur} onDeconnexion={() => setUtilisateur(null)} />
   )
 
   // On ne déclare que les pages du rôle connecté. C'est un confort d'affichage :
