@@ -153,6 +153,25 @@ class ServicesIntegrationTest {
     }
 
     @Test
+    void modifierUnStagePeutChangerSonEntreprise() {
+        connecter("lina");
+        Entreprise zen = entreprises.create(entreprise("Zen"));
+        Stage saisie = Donnees.nouveauStage();
+        saisie.setSujet("Nouveau sujet");
+        saisie.setEntreprise(zen);
+
+        stages.update(stage, saisie);
+        recharger();
+        assertEquals("Zen", stages.findById(stage).getEntreprise().getNom());
+        assertEquals("Nouveau sujet", stages.findById(stage).getSujet());
+
+        // Sans entreprise dans la saisie (c'est le cas de l'API), elle ne change pas.
+        stages.update(stage, Donnees.nouveauStage());
+        recharger();
+        assertEquals("Zen", stages.findById(stage).getEntreprise().getNom());
+    }
+
+    @Test
     void unAutreEtudiantNeLitRienDuStage() {
         etudiants.create(etudiant("sami", "M2"));
         Long reunion = reunions.planifier(stage, nadia, reunion()).getId();

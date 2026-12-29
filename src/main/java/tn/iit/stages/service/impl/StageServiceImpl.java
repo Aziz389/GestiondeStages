@@ -81,6 +81,9 @@ public class StageServiceImpl implements StageService {
     public Stage update(Long id, Stage saisie) {
         verifierDates(saisie);
         Stage stage = regles.trouver(id);
+        if (saisie.getEntreprise() != null) {
+            stage.setEntreprise(entreprises.findById(saisie.getEntreprise().getId()));
+        }
         stage.setSujet(saisie.getSujet());
         stage.setDescription(saisie.getDescription());
         stage.setDateDebut(saisie.getDateDebut());
