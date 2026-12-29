@@ -1,6 +1,9 @@
 @startuml 04-classes-persistance
 !pragma layout smetana
 title Gestion des stages : couche persistance (entités et repositories)
+' Une seule boîte par paquetage, et une lecture de gauche à droite pour tenir dans une page.
+set separator none
+left to right direction
 hide empty members
 skinparam classAttributeIconSize 0
 
