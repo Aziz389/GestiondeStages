@@ -20,5 +20,6 @@ Si le code change le modèle (une entité, une relation, un paquetage), celui qu
 | Séquence SSR (« l'admin affecte un encadrant ») | Eya | après #9 |
 | Classes des contrôleurs REST et des DTO | Mariem | après #13 |
 | Séquence CSR (« l'étudiant déclare un avancement ») | Mariem | après #13–#14 |
+| Classes de la couche persistance : repositories et entités (`04-classes-persistance`) | Zayneb | fait |
 | Classes des services et des exceptions (`05-classes-services`) | Aziz | fait |
 | Déploiement (Docker) (`06-deploiement`) | Aziz | fait |
