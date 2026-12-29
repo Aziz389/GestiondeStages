@@ -22,6 +22,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LoginControllerTests {
     @Autowired MockMvc mvc;
 
+    @ParameterizedTest
+    @CsvSource({"ADMIN,/admin", "ETUDIANT,/etudiant", "ENSEIGNANT,/enseignant"})
+    void accueilConnecte(String role, String espace) throws Exception {
+        mvc.perform(get("/").with(user("compte").roles(role)))
+            .andExpect(redirectedUrl(espace));
+    }
+
     @Test
     void accueilProvisoire() throws Exception {
         mvc.perform(get("/").accept("text/html"))

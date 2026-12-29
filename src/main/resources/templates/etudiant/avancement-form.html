@@ -7,6 +7,7 @@
         <p class="eyebrow" th:text="|${etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
         <h1>Déclarer un avancement</h1>
         <form class="mt-4" method="post" th:object="${avancementForm}" th:action="@{/etudiant/avancements/new}">
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
             <label class="form-label" for="pourcentage">Avancement global du stage (%)</label>
             <input class="form-control" type="number" th:field="*{pourcentage}" th:min="${suivi.pourcentage}" max="100" th:errorclass="is-invalid" required>
             <div class="invalid-feedback" th:errors="*{pourcentage}"></div>

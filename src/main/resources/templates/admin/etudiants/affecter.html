@@ -15,7 +15,7 @@
                 <option value="">Choisir un enseignant</option>
                 <option th:each="prof : ${enseignants}" th:value="${prof.id}"
                         th:text="|${prof.infos.nomComplet()} · ${prof.infos.email}|"
-                        th:selected="${etudiant.prof != null and prof.id == etudiant.prof.id}"></option>
+                        th:selected="${selection != null ? prof.id == selection : etudiant.prof != null and prof.id == etudiant.prof.id}"></option>
             </select>
             <p class="text-danger" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
             <button class="btn action mt-4 me-3">Confirmer l’affectation</button>

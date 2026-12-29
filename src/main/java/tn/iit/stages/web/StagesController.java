@@ -1,5 +1,7 @@
 package tn.iit.stages.web;
 
+import tn.iit.stages.exception.DoublonException;
+import tn.iit.stages.exception.RegleMetierException;
 import jakarta.validation.Valid;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
@@ -48,22 +50,37 @@ public class StagesController {
 
     @PostMapping("/{id}/demarrer")
     String demarrer(@PathVariable long id, RedirectAttributes flash) {
-        if (annuaire.demarrer(id)) flash.addFlashAttribute("succes", "Stage démarré.");
-        else flash.addFlashAttribute("erreur", "Le stage doit être en attente avec un encadrant affecté.");
+        try {
+            if (annuaire.demarrer(id)) flash.addFlashAttribute("succes", "Stage démarré.");
+            else flash.addFlashAttribute("erreur", "Le stage doit être en attente avec un encadrant affecté.");
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
+            return "redirect:/admin/stages/" + id;
+        }
         return "redirect:/admin/stages/" + id;
     }
 
     @PostMapping("/{id}/statut")
     String statut(@PathVariable long id, @RequestParam StatutStage statut, RedirectAttributes flash) {
-        if (annuaire.changerStatut(id, statut)) flash.addFlashAttribute("succes", "Statut mis à jour.");
-        else flash.addFlashAttribute("erreur", "Ce changement de statut est impossible.");
+        try {
+            if (annuaire.changerStatut(id, statut)) flash.addFlashAttribute("succes", "Statut mis à jour.");
+            else flash.addFlashAttribute("erreur", "Ce changement de statut est impossible.");
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
+            return "redirect:/admin/stages/" + id;
+        }
         return "redirect:/admin/stages/" + id;
     }
 
     @PostMapping("/{id}/delete")
     String supprimer(@PathVariable long id, @RequestParam boolean confirmer, RedirectAttributes flash) {
         if (!confirmer) return "redirect:/admin/stages/" + id;
-        annuaire.supprimerStage(id);
+        try {
+            annuaire.supprimerStage(id);
+        } catch (DoublonException | RegleMetierException ex) {
+            flash.addFlashAttribute("erreur", ex.getMessage());
+            return "redirect:/admin/stages/" + id;
+        }
         flash.addFlashAttribute("succes", "Stage supprimé.");
         return "redirect:/admin/stages";
     }
@@ -96,17 +113,22 @@ public class StagesController {
                 && !stageForm.dateFin().isAfter(stageForm.dateDebut())) {
             erreurs.rejectValue("dateFin", "periode", "La fin doit être postérieure au début.");
         }
-        if (stageId != null) {
-            if (!erreurs.hasErrors()) annuaire.modifierStage(stageId, stageForm, erreurs);
-            if (erreurs.hasErrors()) return edition(annuaire.stage(stageId), model);
-            flash.addFlashAttribute("succes", "Stage modifié.");
-            return "redirect:/admin/stages/" + stageId;
-        }
         if (!erreurs.hasErrors()) {
-            long id = annuaire.creerStage(stageForm);
-            flash.addFlashAttribute("succes", "Stage créé avec ses quatre étapes.");
-            return "redirect:/admin/stages/" + id;
+            try {
+                if (stageId == null) {
+                    long id = annuaire.creerStage(stageForm);
+                    flash.addFlashAttribute("succes", "Stage créé avec ses quatre étapes.");
+                    return "redirect:/admin/stages/" + id;
+                }
+                annuaire.modifierStage(stageId, stageForm, erreurs);
+                if (!erreurs.hasErrors()) {
+                    flash.addFlashAttribute("succes", "Stage modifié.");
+                    return "redirect:/admin/stages/" + stageId;
+                }
+            } catch (DoublonException | RegleMetierException ex) {
+                erreurs.reject("metier", ex.getMessage());
+            }
         }
-        return formulaire(stageForm, model);
+        return stageId == null ? formulaire(stageForm, model) : edition(annuaire.stage(stageId), model);
     }
 }
