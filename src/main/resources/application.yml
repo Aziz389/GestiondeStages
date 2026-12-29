@@ -15,5 +15,11 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    session:
+      cookie:
+        # Un autre site ne peut pas envoyer de requête avec la session de l'utilisateur.
+        # Nécessaire : l'API n'utilise pas de jeton CSRF.
+        same-site: lax
   error:
     include-message: always

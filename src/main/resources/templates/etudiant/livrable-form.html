@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Déposer un livrable', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <a th:href="@{/etudiant(etudiantId=${etudiant.id})}">← Mon stage</a>
+    <article class="student-card">
+        <p class="eyebrow" th:text="|${etudiant.nomComplet()} · ${stage.infos.sujet}|"></p>
+        <h1>Déposer un livrable</h1>
+        <form class="mt-4" method="post" th:object="${livrableForm}" th:action="@{/etudiant/livrables/new(etudiantId=${etudiant.id})}">
+            <label class="form-label" for="titre">Titre du livrable</label>
+            <input class="form-control" th:field="*{titre}" th:errorclass="is-invalid" maxlength="150" required>
+            <div class="invalid-feedback" th:errors="*{titre}"></div>
+            <label class="form-label mt-3" for="lien">Lien de partage</label>
+            <input class="form-control" type="url" th:field="*{lien}" th:errorclass="is-invalid" maxlength="2048" placeholder="https://…" required>
+            <div class="invalid-feedback" th:errors="*{lien}"></div>
+            <p class="form-text">Vérifiez que votre encadrant peut ouvrir ce lien.</p>
+            <label class="form-label mt-2" for="etapeId">Étape associée (facultatif)</label>
+            <select class="form-select" th:field="*{etapeId}" th:errorclass="is-invalid">
+                <option value="">Stage dans son ensemble</option>
+                <option th:each="e,i : ${suivi.etapes}" th:value="${i.count}" th:text="${e.titre}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{etapeId}"></div>
+            <label class="form-label mt-3" for="description">Description (facultative)</label>
+            <textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="4" maxlength="2000" ></textarea>
+            <div class="invalid-feedback" th:errors="*{description}"></div>
+            <button class="btn action mt-4">Déposer le livrable</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>

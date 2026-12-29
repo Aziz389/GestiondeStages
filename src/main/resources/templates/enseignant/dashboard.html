@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Espace enseignant', ~{::section})}">
+<body>
+<section class="dashboard students">
+    <div class="dash-heading">
+        <div><p class="eyebrow">Espace enseignant</p><h1>Suivi des stages</h1></div>
+        <form th:if="${maquette and prof != null}" method="get" th:action="@{/enseignant}" class="d-flex gap-2 align-items-end">
+            <label>Profil de démonstration
+                <select name="enseignantId" class="form-select">
+                    <option th:each="p : ${enseignants}" th:value="${p.id}" th:selected="${p.id == prof.id}" th:text="${p.infos.nomComplet()}"></option>
+                </select>
+            </label>
+            <button class="btn action py-2">Afficher</button>
+        </form>
+    </div>
+    <article th:if="${prof == null}">Aucun enseignant disponible.</article>
+    <th:block th:if="${prof != null}">
+        <div class="metrics">
+            <a class="metric total" href="#etudiants">Étudiants encadrés<strong th:text="${etudiants.size()}"></strong><span>Voir mes étudiants ↓</span></a>
+            <a class="metric" href="#etudiants">Stages attribués<strong th:text="${stages.size()}"></strong><span>Consulter les dossiers ↓</span></a>
+            <a class="metric pending" href="#agenda">Réunions à venir<strong th:text="${agenda.size()}"></strong><span>Voir mon agenda ↓</span></a>
+        </div>
+        <article id="etudiants">
+            <h2>Mes étudiants</h2>
+            <p th:if="${etudiants.isEmpty()}">Aucun étudiant affecté pour le moment.</p>
+            <div class="table-responsive" th:unless="${etudiants.isEmpty()}">
+                <table class="table align-middle">
+                    <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Statut</th><th>Dossier</th></tr></thead>
+                    <tbody><tr th:each="e : ${etudiants}" th:with="s=${stages.get(e.id)}">
+                        <th scope="row"><span th:text="${e.nomComplet()}"></span><span class="subline" th:text="${e.infos.matricule}"></span></th>
+                        <td th:if="${s == null}" colspan="4">Aucun stage attribué</td>
+                        <th:block th:if="${s != null}">
+                            <td th:text="${s.infos.sujet}"></td><td th:text="${s.entreprise.nom}"></td>
+                            <td th:text="${libelles[s.statut]}"></td>
+                            <td><a th:href="@{/enseignant/stages/{id}(id=${s.id},enseignantId=${prof.id})}">Consulter →</a></td>
+                        </th:block>
+                    </tr></tbody>
+                </table>
+            </div>
+        </article>
+        <article id="agenda">
+            <h2>Réunions à venir</h2>
+            <p th:if="${agenda.isEmpty()}">Aucune réunion à venir. Ouvrez un dossier pour en planifier une.</p>
+            <div class="dash-heading border-top py-3" th:each="a : ${agenda}">
+                <strong th:text="${#temporals.format(a.reunion.infos.dateHeure,'dd/MM/yyyy · HH:mm')}"></strong>
+                <span th:text="|${a.stage.etudiant.nomComplet()} · ${a.reunion.infos.ordreDuJour} · ${a.reunion.infos.lieu}|"></span>
+                <a th:href="@{/enseignant/stages/{id}(id=${a.stage.id},enseignantId=${prof.id})} + '#reunions'">Voir la réunion →</a>
+            </div>
+        </article>
+    </th:block>
+</section>
+</body>
+</html>
