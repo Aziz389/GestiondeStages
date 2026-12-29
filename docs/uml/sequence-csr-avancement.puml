@@ -12,6 +12,7 @@ box "Navigateur (React)" #EEF4FA
 end box
 box "Spring Boot" #F3F7EE
   participant "EspaceEtudiant\nRestController" as C
+  participant "Acces" as X
   participant "SuiviMapper" as M
   participant "SuiviEtudiantService" as S
   participant "AvancementRepository" as R
@@ -36,6 +37,8 @@ alt données invalides (champ vide, pourcentage hors de 0–100)
   A --> F : lève ErreurApi
   F --> E : message sous le champ concerné
 else données valides
+  C -> X : monId()
+  X --> C : etudiantId (lu dans la session)
   C -> M : toEntity(requete)
   M --> C : Avancement
   C -> S : declarerAvancement(etudiantId, avancement, etapeId)

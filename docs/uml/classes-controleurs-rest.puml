@@ -10,6 +10,13 @@ skinparam nodesep 14
 skinparam ranksep 160
 
 ' api : les routes commencent toutes par /api
+class AuthRestController <<RestController>> #FBE7C6 {
+  - authenticationManager
+  - utilisateurMapper
+  --
+  + connecter() : POST /auth/login
+  + moi() : GET /auth/me
+}
 class EnseignantRestController <<RestController>> #FBE7C6 {
   - enseignantMapper
   --
@@ -92,7 +99,13 @@ class ReunionRestController <<RestController>> #FBE7C6 {
   + annuler() : PATCH /reunions/{id}/annuler
 }
 
+class Acces <<Component>> #FBE7C6 {
+  + monId() : Long
+  + stageLisible(stageId) : Stage
+}
+
 ' service : le contrat
+interface UtilisateurCourantService <<interface>> #E8DFF5
 interface EnseignantService <<interface>> #E8DFF5
 interface EntrepriseService <<interface>> #E8DFF5
 interface StatistiqueService <<interface>> #E8DFF5
@@ -103,6 +116,9 @@ interface ObservationService <<interface>> #E8DFF5
 interface EtapeService <<interface>> #E8DFF5
 interface ReunionService <<interface>> #E8DFF5
 
+AuthRestController --> UtilisateurCourantService
+Acces --> UtilisateurCourantService
+Acces --> StageService
 EnseignantRestController --> EnseignantService
 EntrepriseRestController --> EntrepriseService
 StatistiqueRestController --> StatistiqueService
@@ -121,5 +137,7 @@ legend bottom
   |= Couleur |= Paquetage |
   |<#FBE7C6>    | api (les routes commencent par /api) |
   |<#E8DFF5>    | service |
+  | Acces | utilisé par les contrôleurs Stage, Etape, Reunion, Observation, |
+  | | EspaceEtudiant et EspaceEnseignant (flèches non dessinées) |
 endlegend
 @enduml
