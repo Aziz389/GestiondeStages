@@ -61,7 +61,7 @@ public class EtudiantsController {
                 || motDePasse.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)) {
             erreurs.reject("motDePasse", "Choisissez un mot de passe de 8 caractères minimum et 72 octets maximum.");
         }
-        if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, motDePasse, erreurs);
+        if (!erreurs.hasErrors()) annuaire.enregistrer(id, etudiantForm, motDePasse);
         if (erreurs.hasErrors()) {
             model.addAttribute("id", id);
             return "admin/etudiants/form";
@@ -92,7 +92,7 @@ public class EtudiantsController {
     @GetMapping("/{id}/delete")
     String confirmation(@PathVariable long id, Model model) {
         model.addAttribute("etudiant", annuaire.lire(id));
-        model.addAttribute("stageLie", annuaire.stageEtudiant(id).isPresent());
+        model.addAttribute("stageLie", annuaire.stageEtudiant(id) != null);
         return "admin/etudiants/delete";
     }
 

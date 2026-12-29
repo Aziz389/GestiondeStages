@@ -64,7 +64,6 @@ public class EspaceEnseignantController {
     private String retour(Model model, RedirectAttributes flash, String message) {
         var stage = (Annuaire.VueStage) model.getAttribute("stage");
         flash.addFlashAttribute("succes", message);
-        flash.addAttribute("enseignantId", stage.etudiant().prof().id());
         return "redirect:/enseignant/stages/" + stage.id();
     }
 

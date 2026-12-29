@@ -5,13 +5,11 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
 import tn.iit.stages.entity.*;
-import tn.iit.stages.repository.*;
 import tn.iit.stages.web.form.*;
 
 /** Adaptation des données JPA aux formulaires et vues SSR. */
@@ -20,27 +18,15 @@ import tn.iit.stages.web.form.*;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class Annuaire {
-    private final EtudiantRepository etudiants;
-    private final EnseignantRepository enseignants;
-    private final UtilisateurRepository utilisateurs;
-    private final EntrepriseRepository entreprises;
-    private final StageRepository stages;
     private final ActionsSuivi actions;
     private final ServicesSsr services;
+    private final AccesMvc acces;
 
-    private Stage dossier(long id) {
-        return services.stages().map(service -> service.findById(id))
-                .orElseGet(() -> obtenir(stages.findById(id)));
-    }
-
-    private List<Stage> dossiers() {
-        return services.stages().map(service -> service.findAll()).orElseGet(stages::findAll);
-    }
+    private List<Stage> dossiers() { return services.stages().findAll(); }
+    private Stage dossier(long id) { return services.stages().findById(id); }
 
     private List<Stage> parEntreprise(long id) {
-        return services.stages().isPresent()
-                ? dossiers().stream().filter(s -> s.getEntreprise().getId().equals(id)).toList()
-                : stages.findByEntrepriseId(id);
+        return dossiers().stream().filter(s -> s.getEntreprise().getId().equals(id)).toList();
     }
 
     public record Fiche(long id, EtudiantForm infos, Prof prof) {
@@ -52,15 +38,8 @@ public class Annuaire {
     public record VueStage(long id, StageForm infos, String statut, List<String> etapes,
                            Fiche etudiant, EntrepriseForm entreprise) {}
 
-    private static <T> T obtenir(Optional<T> valeur) {
-        return valeur.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
-    private final PasswordEncoder encodeur;
-    private final AccesMvc acces;
-
-    Optional<tn.iit.stages.service.Statistiques> statistiques() {
-        return services.statistiques().map(service -> service.getStatistiques());
+    tn.iit.stages.service.Statistiques statistiques() {
+        return services.statistiques().getStatistiques();
     }
 
     void verifierAdmin() { acces.verifier(Role.ADMIN, null); }
@@ -78,105 +57,57 @@ public class Annuaire {
                 e.getEmail(), e.getFiliere(), e.getNiveau()), prof(e.getEncadrant()));
     }
 
-    List<Fiche> tous() {
-        return services.etudiants().map(service -> service.findAll()).orElseGet(etudiants::findAll)
-                .stream().map(this::fiche).toList();
-    }
-
-    Fiche lire(long id) {
-        return fiche(services.etudiants().map(service -> service.findById(id))
-                .orElseGet(() -> obtenir(etudiants.findById(id))));
-    }
-
-    List<Prof> enseignants() {
-        return services.enseignants().map(service -> service.findAll()).orElseGet(enseignants::findAll)
-                .stream().map(this::prof).toList();
-    }
-
-    Prof enseignant(long id) {
-        return prof(services.enseignants().map(service -> service.findById(id))
-                .orElseGet(() -> obtenir(enseignants.findById(id))));
-    }
-
+    List<Fiche> tous() { return services.etudiants().findAll().stream().map(this::fiche).toList(); }
+    Fiche lire(long id) { return fiche(services.etudiants().findById(id)); }
+    List<Prof> enseignants() { return services.enseignants().findAll().stream().map(this::prof).toList(); }
+    Prof enseignant(long id) { return prof(services.enseignants().findById(id)); }
     List<Fiche> encadres(long id) {
-        return services.etudiants().map(service -> service.findByEncadrant(id))
-                .orElseGet(() -> etudiants.findByEncadrantId(id)).stream().map(this::fiche).toList();
+        return services.etudiants().findByEncadrant(id).stream().map(this::fiche).toList();
     }
 
-    private boolean emailPris(String email, Long id) {
-        return utilisateurs.findAll().stream().anyMatch(u ->
-                !u.getId().equals(id) && u.getEmail().equalsIgnoreCase(email));
-    }
-
-    private void compte(Utilisateur u, Role role, String prenom, String nom, String email, String motDePasse, boolean delegation) {
-        if (motDePasse != null) {
-            u.setRole(role);
-            u.setActif(true);
-            u.setMotDePasse(delegation ? motDePasse : encodeur.encode(motDePasse));
-        }
+    private void compte(Utilisateur u, String prenom, String nom, String email, String motDePasse) {
+        u.setMotDePasse(motDePasse);
         u.setPrenom(prenom);
         u.setNom(nom);
         u.setEmail(email);
     }
 
     @Transactional
-    void enregistrer(Long id, EtudiantForm f, String motDePasse, Errors erreurs) {
-        var service = services.etudiants();
-        var e = id == null || service.isPresent() ? new Etudiant() : obtenir(etudiants.findById(id));
-        if (service.isEmpty() && emailPris(f.email(), id))
-            erreurs.rejectValue("email", "doublon", "Cette adresse est déjà utilisée.");
-        if (service.isEmpty() && etudiants.findAll().stream().anyMatch(a -> !a.getId().equals(id)
-                && a.getMatricule().equalsIgnoreCase(f.matricule())))
-            erreurs.rejectValue("matricule", "doublon", "Ce matricule est déjà utilisé.");
-        if (erreurs.hasErrors()) return;
-        compte(e, Role.ETUDIANT, f.prenom(), f.nom(), f.email(), id == null ? motDePasse : null, service.isPresent());
+    void enregistrer(Long id, EtudiantForm f, String motDePasse) {
+        var e = new Etudiant();
+        compte(e, f.prenom(), f.nom(), f.email(), id == null ? motDePasse : null);
         e.setMatricule(f.matricule());
         e.setFiliere(f.filiere());
         e.setNiveau(f.niveau());
-        if (service.isEmpty()) etudiants.save(e);
-        else if (id == null) service.get().create(e);
-        else service.get().update(id, e);
+        if (id == null) services.etudiants().create(e);
+        else services.etudiants().update(id, e);
     }
 
     @Transactional
-    boolean sauverEnseignant(Long id, EnseignantForm f, String motDePasse) {
-        var service = services.enseignants();
-        var e = id == null || service.isPresent() ? new Enseignant() : obtenir(enseignants.findById(id));
-        if (service.isEmpty() && emailPris(f.email(), id)) return false;
-        compte(e, Role.ENSEIGNANT, f.prenom(), f.nom(), f.email(), id == null ? motDePasse : null, service.isPresent());
+    void sauverEnseignant(Long id, EnseignantForm f, String motDePasse) {
+        var e = new Enseignant();
+        compte(e, f.prenom(), f.nom(), f.email(), id == null ? motDePasse : null);
         e.setGrade(f.grade());
         e.setDepartement(f.departement());
         e.setSpecialite(f.specialite());
-        if (service.isEmpty()) enseignants.save(e);
-        else if (id == null) service.get().create(e);
-        else service.get().update(id, e);
-        return true;
+        if (id == null) services.enseignants().create(e);
+        else services.enseignants().update(id, e);
     }
 
     @Transactional
-    void affecter(long id, long profId) {
-        services.etudiants().ifPresentOrElse(service -> service.affecterEncadrant(id, profId),
-                () -> obtenir(etudiants.findById(id)).setEncadrant(obtenir(enseignants.findById(profId))));
-    }
+    void affecter(long id, long profId) { services.etudiants().affecterEncadrant(id, profId); }
 
     @Transactional
     boolean supprimer(long id) {
-        if (services.stages().isPresent()
-                ? dossiers().stream().anyMatch(s -> s.getEtudiant().getId().equals(id))
-                : stages.findByEtudiantId(id).isPresent()) return false;
-        services.etudiants().ifPresentOrElse(service -> service.delete(id),
-                () -> etudiants.delete(obtenir(etudiants.findById(id))));
+        if (dossiers().stream().anyMatch(s -> s.getEtudiant().getId().equals(id))) return false;
+        services.etudiants().delete(id);
         return true;
     }
 
-    private final ObservationRepository observations;
-
     @Transactional
     boolean supprimerEnseignant(long id) {
-        if (!encadres(id).isEmpty() || observations.findAll().stream()
-                .anyMatch(o -> o.getAuteur().getId().equals(id))) return false;
-        services.enseignants().ifPresentOrElse(service -> service.delete(id),
-                () -> enseignants.delete(obtenir(enseignants.findById(id))));
+        if (!encadres(id).isEmpty()) return false;
+        services.enseignants().delete(id);
         return true;
     }
 
@@ -187,13 +118,12 @@ public class Annuaire {
     List<Societe> entreprises() {
         var comptes = dossiers().stream().collect(Collectors.groupingBy(
                 s -> s.getEntreprise().getId(), Collectors.counting()));
-        return services.entreprises().map(service -> service.findAll()).orElseGet(entreprises::findAll).stream()
+        return services.entreprises().findAll().stream()
                 .map(e -> new Societe(e.getId(), infos(e), comptes.getOrDefault(e.getId(), 0L))).toList();
     }
 
     Societe entreprise(long id) {
-        return new Societe(id, infos(services.entreprises().map(service -> service.findById(id))
-                .orElseGet(() -> obtenir(entreprises.findById(id)))), parEntreprise(id).size());
+        return new Societe(id, infos(services.entreprises().findById(id)), parEntreprise(id).size());
     }
 
     List<Fiche> stagesEntreprise(long id) {
@@ -201,28 +131,22 @@ public class Annuaire {
     }
 
     @Transactional
-    boolean sauverEntreprise(Long id, EntrepriseForm f) {
-        var service = services.entreprises();
-        var e = id == null || service.isPresent() ? new Entreprise() : obtenir(entreprises.findById(id));
-        if (service.isEmpty() && entreprises.findByNomContainingIgnoreCase(f.nom()).stream()
-                .anyMatch(a -> !a.getId().equals(id) && a.getNom().equalsIgnoreCase(f.nom()))) return false;
+    void sauverEntreprise(Long id, EntrepriseForm f) {
+        var e = new Entreprise();
         e.setNom(f.nom());
         e.setSecteur(f.secteur());
         e.setAdresse(f.adresse());
         e.setVille(f.ville());
         e.setEmail(f.email());
         e.setTelephone(f.telephone());
-        if (service.isEmpty()) entreprises.save(e);
-        else if (id == null) service.get().create(e);
-        else service.get().update(id, e);
-        return true;
+        if (id == null) services.entreprises().create(e);
+        else services.entreprises().update(id, e);
     }
 
     @Transactional
     boolean supprimerEntreprise(long id) {
         if (!parEntreprise(id).isEmpty()) return false;
-        services.entreprises().ifPresentOrElse(service -> service.delete(id),
-                () -> entreprises.delete(obtenir(entreprises.findById(id))));
+        services.entreprises().delete(id);
         return true;
     }
 
@@ -233,20 +157,9 @@ public class Annuaire {
 
     @Transactional
     long creerStage(StageForm f) {
-        if (services.stages().isPresent()) {
-            var stage = new Stage();
-            remplir(stage, f, null);
-            return services.stages().get().create(stage, f.etudiantId(), f.entrepriseId()).getId();
-        }
-        var e = etudiants.findById(f.etudiantId());
-        if (e.isEmpty() || stages.findByEtudiantId(f.etudiantId()).isPresent()) return -1;
-        var entreprise = entreprises.findById(f.entrepriseId());
-        if (entreprise.isEmpty()) return -2;
-        Stage s = new Stage();
-        s.setEtudiant(e.get());
-        remplir(s, f, entreprise.get());
-        initialiserEtapes(s);
-        return stages.save(s).getId();
+        var stage = new Stage();
+        remplir(stage, f, null);
+        return services.stages().create(stage, f.etudiantId(), f.entrepriseId()).getId();
     }
 
     private void remplir(Stage s, StageForm f, Entreprise entreprise) {
@@ -263,13 +176,10 @@ public class Annuaire {
         Stage s = dossier(id);
         if (!s.getEtudiant().getId().equals(f.etudiantId()))
             erreurs.rejectValue("etudiantId", "titulaire", "Le stage doit rester associé à son étudiant.");
-        var entreprise = entreprises.findById(f.entrepriseId());
-        if (entreprise.isEmpty())
-            erreurs.rejectValue("entrepriseId", "introuvable", "Entreprise introuvable.");
         if (erreurs.hasErrors()) return;
-        var cible = services.stages().isPresent() ? new Stage() : s;
-        remplir(cible, f, entreprise.orElseThrow());
-        services.stages().ifPresent(service -> service.update(id, cible));
+        var cible = new Stage();
+        remplir(cible, f, services.entreprises().findById(f.entrepriseId()));
+        services.stages().update(id, cible);
     }
 
     @Transactional
@@ -280,31 +190,18 @@ public class Annuaire {
             case VALIDE -> s.getStatut() == StatutStage.TERMINE;
             default -> false;
         };
-        if (possible) services.stages().ifPresentOrElse(service -> service.changerStatut(id, cible),
-                () -> s.setStatut(cible));
+        if (possible) services.stages().changerStatut(id, cible);
         return possible;
     }
 
     @Transactional
-    void supprimerStage(long id) {
-        services.stages().ifPresentOrElse(service -> service.delete(id), () -> stages.delete(dossier(id)));
-    }
-
-    private void initialiserEtapes(Stage s) {
-        for (String titre : List.of("Cahier des charges", "Conception", "Réalisation", "Rapport final")) {
-            var etape = new EtapeStage();
-            etape.setOrdre(s.getEtapes().size() + 1);
-            etape.setTitre(titre);
-            s.ajouterEtape(etape);
-        }
-    }
+    void supprimerStage(long id) { services.stages().delete(id); }
 
     @Transactional
     boolean demarrer(long id) {
         var s = dossier(id);
         if (s.getStatut() != StatutStage.EN_ATTENTE || s.getEtudiant().getEncadrant() == null) return false;
-        services.stages().ifPresentOrElse(service -> service.changerStatut(id, StatutStage.EN_COURS),
-                () -> s.setStatut(StatutStage.EN_COURS));
+        services.stages().changerStatut(id, StatutStage.EN_COURS);
         return true;
     }
 
@@ -318,24 +215,20 @@ public class Annuaire {
 
     VueStage stage(long id) { return vue(dossier(id)); }
     List<VueStage> stages() { return dossiers().stream().map(this::vue).toList(); }
-    // Un étudiant sans stage est un cas normal. Laisser la transaction du service
-    // se terminer avant de traiter RessourceIntrouvableException.
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.SUPPORTS, readOnly = true)
-    Optional<VueStage> stageEtudiant(long id) {
-        if (services.stages().isEmpty()) return stages.findByEtudiantId(id).map(this::vue);
+    VueStage stageEtudiant(long id) {
         Stage stage;
         try {
-            stage = services.stages().get().findByEtudiant(id);
+            stage = services.stages().findByEtudiant(id);
         } catch (tn.iit.stages.exception.RessourceIntrouvableException absent) {
-            return Optional.empty();
+            return null;
         }
-        if (!stage.getEtudiant().getId().equals(id))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        return Optional.of(vue(stage));
+        if (!stage.getEtudiant().getId().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        return vue(stage);
     }
+
     List<VueStage> stagesProf(long id) {
-        return services.stages().map(service -> service.findByEncadrant(id))
-                .orElseGet(() -> stages.findByEtudiantEncadrantId(id)).stream().map(this::vue).toList();
+        return services.stages().findByEncadrant(id).stream().map(this::vue).toList();
     }
     Suivi suivi(long id) { return new Suivi(dossier(id), actions, services); }
 }
