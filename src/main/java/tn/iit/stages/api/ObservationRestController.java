@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,17 +31,18 @@ public class ObservationRestController {
 
     private final ObservationService observationService;
     private final SuiviMapper suiviMapper;
+    private final Acces acces;
 
     @GetMapping("/stages/{stageId}/observations")
     public List<ObservationDTO> lister(@PathVariable Long stageId) {
-        return observationService.findByStage(stageId).stream().map(suiviMapper::toDto).toList();
+        return observationService.findByStage(acces.stageLisible(stageId).getId()).stream().map(suiviMapper::toDto).toList();
     }
 
     @PostMapping("/stages/{stageId}/observations")
     @ResponseStatus(HttpStatus.CREATED)
-    public ObservationDTO ajouter(@PathVariable Long stageId, @RequestParam Long enseignantId,
+    public ObservationDTO ajouter(@PathVariable Long stageId,
             @Valid @RequestBody ObservationRequest requete) {
         return suiviMapper.toDto(observationService.ajouter(
-                stageId, enseignantId, suiviMapper.toEntity(requete), requete.reunionId()));
+                stageId, acces.monId(), suiviMapper.toEntity(requete), requete.reunionId()));
     }
 }

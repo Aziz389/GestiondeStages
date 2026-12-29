@@ -38,6 +38,7 @@ public class StageRestController {
 
     private final StageService stageService;
     private final StageMapper stageMapper;
+    private final Acces acces;
 
     @GetMapping("/stages")
     public List<StageDTO> lister() {
@@ -54,7 +55,7 @@ public class StageRestController {
     /** Stage complet, avec ses étapes. */
     @GetMapping("/stages/{id}")
     public StageDetailDTO detail(@PathVariable Long id) {
-        return stageMapper.toDetailDto(stageService.findById(id));
+        return stageMapper.toDetailDto(acces.stageLisible(id));
     }
 
     @PutMapping("/stages/{id}")

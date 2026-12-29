@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,48 +40,47 @@ public class EspaceEtudiantRestController {
     private final ObservationService observationService;
     private final StageMapper stageMapper;
     private final SuiviMapper suiviMapper;
+    private final Acces acces;
 
     @GetMapping("/etudiant/stage")
-    public StageDetailDTO monStage(@RequestParam Long etudiantId) {
-        return stageMapper.toDetailDto(stageService.findByEtudiant(etudiantId));
+    public StageDetailDTO monStage() {
+        return stageMapper.toDetailDto(stageService.findByEtudiant(acces.monId()));
     }
 
     @GetMapping("/etudiant/avancements")
-    public List<AvancementDTO> mesAvancements(@RequestParam Long etudiantId) {
-        return suiviEtudiantService.findAvancements(idDeMonStage(etudiantId)).stream()
+    public List<AvancementDTO> mesAvancements() {
+        return suiviEtudiantService.findAvancements(idDeMonStage()).stream()
                 .map(suiviMapper::toDto).toList();
     }
 
     @PostMapping("/etudiant/avancements")
     @ResponseStatus(HttpStatus.CREATED)
-    public AvancementDTO declarerAvancement(@RequestParam Long etudiantId,
-            @Valid @RequestBody AvancementRequest requete) {
+    public AvancementDTO declarerAvancement(@Valid @RequestBody AvancementRequest requete) {
         return suiviMapper.toDto(suiviEtudiantService.declarerAvancement(
-                etudiantId, suiviMapper.toEntity(requete), requete.etapeId()));
+                acces.monId(), suiviMapper.toEntity(requete), requete.etapeId()));
     }
 
     @GetMapping("/etudiant/livrables")
-    public List<LivrableDTO> mesLivrables(@RequestParam Long etudiantId) {
-        return suiviEtudiantService.findLivrables(idDeMonStage(etudiantId)).stream()
+    public List<LivrableDTO> mesLivrables() {
+        return suiviEtudiantService.findLivrables(idDeMonStage()).stream()
                 .map(suiviMapper::toDto).toList();
     }
 
     @PostMapping("/etudiant/livrables")
     @ResponseStatus(HttpStatus.CREATED)
-    public LivrableDTO deposerLivrable(@RequestParam Long etudiantId,
-            @Valid @RequestBody LivrableRequest requete) {
+    public LivrableDTO deposerLivrable(@Valid @RequestBody LivrableRequest requete) {
         return suiviMapper.toDto(suiviEtudiantService.deposerLivrable(
-                etudiantId, suiviMapper.toEntity(requete), requete.etapeId()));
+                acces.monId(), suiviMapper.toEntity(requete), requete.etapeId()));
     }
 
     @GetMapping("/etudiant/observations")
-    public List<ObservationDTO> mesObservations(@RequestParam Long etudiantId) {
-        return observationService.findByStage(idDeMonStage(etudiantId)).stream()
+    public List<ObservationDTO> mesObservations() {
+        return observationService.findByStage(idDeMonStage()).stream()
                 .map(suiviMapper::toDto).toList();
     }
 
-    /** Le stage est retrouvé à partir de l'étudiant : il ne peut pas demander celui d'un autre. */
-    private Long idDeMonStage(Long etudiantId) {
-        return stageService.findByEtudiant(etudiantId).getId();
+    /** Le stage est retrouvé à partir de l'étudiant connecté : il ne peut pas demander celui d'un autre. */
+    private Long idDeMonStage() {
+        return stageService.findByEtudiant(acces.monId()).getId();
     }
 }

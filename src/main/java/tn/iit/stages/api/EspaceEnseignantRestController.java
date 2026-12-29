@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,14 +30,16 @@ public class EspaceEnseignantRestController {
     private final EtudiantService etudiantService;
     private final StageService stageService;
     private final EtudiantMapper etudiantMapper;
+    private final Acces acces;
 
     /** Mes étudiants, chacun avec le résumé de son stage. */
     @GetMapping("/enseignant/etudiants")
-    public List<EtudiantSuiviDTO> mesEtudiants(@RequestParam Long enseignantId) {
+    public List<EtudiantSuiviDTO> mesEtudiants() {
+        Long monId = acces.monId();
         // L'étudiant ne connaît pas son stage : on range les stages par id d'étudiant pour les retrouver.
-        Map<Long, Stage> stages = stageService.findByEncadrant(enseignantId).stream()
+        Map<Long, Stage> stages = stageService.findByEncadrant(monId).stream()
                 .collect(Collectors.toMap(stage -> stage.getEtudiant().getId(), Function.identity()));
-        return etudiantService.findByEncadrant(enseignantId).stream()
+        return etudiantService.findByEncadrant(monId).stream()
                 .map(etudiant -> etudiantMapper.toSuiviDto(etudiant, stages.get(etudiant.getId())))
                 .toList();
     }
